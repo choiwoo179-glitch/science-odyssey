@@ -135,7 +135,7 @@ const WORLD_THEME=[
 {deck:'2F 차원 플랫폼',deckShort:'차원 플랫폼',mover:'차원 폭주체',warn:'차원 폭주체 접근!',divider:'차원 장벽',arch:'차원 격벽 충돌!',horn:[494,370,'sawtooth']}
 ]
 const keyNames=['Idle','Run','Jump','QuizCorrect','QuizWrong','T_Pose']
-let renderer,scene,camera,hero,avatar,clips,bones={},shadow,shield,lanes,sky,track,decor,worldID=-1,obstacles={},pickups={},envMeshes={},chaser,chaserEye,jetMesh,jetFlames=[],hemiLight,sunLight,rimLight,curveU={uX:{value:0},uY:{value:-4.2}},camLift=0,tunnelBlend=0,worldTrans=0,bannerTime=0,warpColor='#6ef7ff',collect=[],portal,doors=[],sparks=[],sparkMats=[],sparkles=[],crysPop=0,clock3=0,aspect=1,slow=0,liveObjects=[],rockets,angle=0
+let renderer,scene,camera,hero,avatar,clips,bones={},shadow,shield,lanes,sky,track,decor,worldID=-1,obstacles={},pickups={},envMeshes={},chaser,chaserEye,jetMesh,jetFlames=[],hemiLight,sunLight,rimLight,curveU={uX:{value:0},uY:{value:-4.2}},camLift=0,tunnelBlend=0,tunnelCam=0,worldTrans=0,bannerTime=0,warpColor='#6ef7ff',collect=[],portal,doors=[],sparks=[],sparkMats=[],sparkles=[],crysPop=0,clock3=0,aspect=1,slow=0,liveObjects=[],rockets,angle=0
 const WORLD_LEN=1000,QUIZ_PER_WORLD=4,TOTAL_QUIZZES=24,TOTAL_DIST=6000,GEM_CAP=600
 const TRAIN_H=2.25,JET_Y=5.4,ENV_TYPES=['city','station','bridge','tunnel','park'],OBS_KINDS=['low','high','wall','train','ramp','mtrain','pillar','divider','arch'],OBS_CAP={low:28,high:28,wall:28,train:20,ramp:16,mtrain:16,pillar:32,divider:20,arch:20}
 function resize(){if(!renderer)return;aspect=innerWidth/innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,low?1:1.5));renderer.setSize(innerWidth,innerHeight,false);camera.aspect=aspect;camera.fov=aspect<.7?68:56;camera.updateProjectionMatrix()}
@@ -813,6 +813,9 @@ $('warp').style.background='radial-gradient(circle at 50% 45%, rgba(255,255,255,
 }else if($('warp').style.opacity!=='0'){$('warp').style.opacity='0'}
 let inTun=!question&&!graded&&envAt(Math.floor((d+6)/30))==='tunnel'
 tunnelBlend=mix(tunnelBlend,inTun?1:0,Math.min(1,dt*4.5))
+let farPre=clamp(4.4/aspect,0,16),camBack=Math.max(5.55,farPre)+2.5
+let inTunCam=!question&&!graded&&(envAt(Math.floor((d+10)/30))==='tunnel'||envAt(Math.floor(d/30))==='tunnel'||envAt(Math.floor(Math.max(0,d-camBack)/30))==='tunnel')
+tunnelCam=mix(tunnelCam,inTunCam?1:0,Math.min(1,dt*(inTunCam?5.0:1.6)))
 let t=worlds[w],n=worlds[Math.min(6,w+1)],u=w>=5?0:clamp(((d%WORLD_LEN)-(WORLD_LEN-45))/45,0,1)
 let warpMix=Math.max(warpIn,worldTrans)
 sky.material.uniforms.a.value.set(t[1]).lerp(scratch.set(n[1]),u).lerp(scratch.set(0x0b1633),tunnelBlend*.72).lerp(scratch.set(white),warpMix*.38)
@@ -907,16 +910,18 @@ chaser.position.set(mix(chaser.position.x,r.x,Math.min(1,dt*6)),mix(chaser.posit
 chaser.rotation.y=Math.sin(clock3*5)*.28
 chaserEye.material.color.setHex(Math.floor(clock3*8)%2?0xff3854:0xffd24d)
 }
-// Dynamic camera height & downward pitch for 1F / 2F roof / 3F aerial visibility
+// Dynamic camera height & downward pitch for 1F / 2F roof / 3F aerial visibility + tunnel clearance
 let targetLift=(question||graded)?0:r.jet>0?4.6:r.y
 camLift=mix(camLift,targetLift,Math.min(1,dt*(r.jet>0?4.5:6.5)))
 let shakeX=r.shake>0?(Math.random()-.5)*.35*r.shake:0,shakeY=r.shake>0?(Math.random()-.5)*.28*r.shake:0
-let far=clamp(4.4/aspect,0,16),camZ=Math.max(5.55,far)+(r.jet>0?1.35:r.groundY>1?.45:0),camY=3.45+Math.min(1.95,(camZ-5.55)*.26)+camLift*(r.jet>0?.95:.88)
+let far=clamp(4.4/aspect,0,16),baseCamZ=Math.max(5.55,far)+(r.jet>0?1.35:r.groundY>1?.45:0),baseCamY=3.45+Math.min(1.95,(baseCamZ-5.55)*.26)+camLift*(r.jet>0?.95:.88)
+let tunCamY=2.35+camLift*.32,camZ=mix(baseCamZ,Math.min(baseCamZ,6.2),tunnelCam),camY=mix(baseCamY,tunCamY,tunnelCam)
 if(graded&&!cross){camera.position.set(0,2.25,Math.max(4.75,2.43/aspect)+1.15);camera.lookAt(0,aspect>1.22&&innerHeight<580?1.04:1.68,0)}
 else{
 let lookBase=innerHeight<580&&aspect>1.2?-.05:innerHeight<800&&aspect>1.2?.55:.95
-let lookY=lookBase+camLift*(r.jet>0?.72:.78)-(r.jet>0?.75:.15)
-camera.position.set(r.x*.18+shakeX,camY+shakeY,camZ);camera.lookAt(r.x*.06,lookY,r.jet>0?-10.5:-7.2)
+let baseLookY=lookBase+camLift*(r.jet>0?.72:.78)-(r.jet>0?.75:.15),baseLookZ=r.jet>0?-10.5:-7.2
+let lookY=mix(baseLookY,tunCamY-.12,tunnelCam),lookZ=mix(baseLookZ,-18,tunnelCam)
+camera.position.set(r.x*.18+shakeX,camY+shakeY,camZ);camera.lookAt(r.x*.06,lookY,lookZ)
 }
 for(let s of sparks)if(s.visible){s.userData.t-=dt;s.position.addScaledVector(s.userData.v,dt);s.userData.v.y-=8*dt;s.rotation.x+=dt*9;s.rotation.y+=dt*7;s.scale.setScalar(Math.max(.02,s.userData.t*2.8));if(s.userData.t<=0||question)s.visible=false}
 for(let s of sparkles)if(s.visible){let u=s.userData;u.t-=dt;if(u.t<=0||question){s.visible=false;continue}let p=1-u.t/u.dur,e=1-Math.pow(1-p,2.4);s.scale.setScalar(mix(u.s0,u.s1,e));s.rotation.z+=dt*u.rot;s.rotation.y+=dt*u.rot*.45;u.mat.opacity=Math.pow(1-p,1.35)}
@@ -1292,7 +1297,7 @@ return {name,deck,runId:globalThis.crypto?.randomUUID?.()||String(Date.now())+'-
 }
 function start(extra=false){
 let name=$('nickname').value.trim();if(!ready||!name){txt('msg','이름을 입력해 주세요.');$('nickname').focus();return}
-unlock();document.activeElement?.blur();hidePanel();parked=null;test=dev;activeQuiz=null;worldID=-1;camLift=0;tunnelBlend=0;clearTransition();curveU.uX.value=0;curveU.uY.value=-4.2
+unlock();document.activeElement?.blur();hidePanel();parked=null;test=dev;activeQuiz=null;worldID=-1;camLift=0;tunnelBlend=0;tunnelCam=0;clearTransition();curveU.uX.value=0;curveU.uY.value=-4.2
 run=recordStore.startRun(name,extra);if(!extra)result=null
 course=buildCourse(run.d,extra?2:TOTAL_QUIZZES,seed,extra);for(let x of sparks)x.visible=false;for(let x of sparkles)x.visible=false;crysPop=0;$('crys').classList.remove('pop')
 mode='count';stateTime=0;toastTime=0;tipTime=0;held.clear();swipe=null;show('toast',false);show('home',false);show('cosmos',false);show('quiz',false);show('vignette');show('hud');show('counter');show('control');show('tip',false);show('fx',false)
