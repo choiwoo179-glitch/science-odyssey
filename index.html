@@ -1,0 +1,3643 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=5">
+<meta name="theme-color" content="#081543">
+<title>사이언스 오디세이</title>
+<link rel="preload" href="./assets/images/logo.webp" as="image">
+<style>
+@font-face{
+  font-family:'GalmuriMono9';
+  src:url('./assets/fonts/GalmuriMono9.ttf') format('truetype');
+  font-weight:100 900;
+  font-style:normal;
+  font-display:swap;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body,#app{margin:0;width:100%;height:100%;overflow:hidden}
+body{font:400 16px/1.5 "GalmuriMono9",system-ui,"Malgun Gothic",sans-serif;color:#fff;background:#061337;word-break:keep-all}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:0;transition:filter .15s,transform .15s}
+button:active{transform:translateY(3px) scale(.98)}
+button:hover{filter:brightness(1.12)}
+button:disabled{cursor:default;opacity:.55}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff7a1;outline-offset:3px}
+svg{width:1.35em;height:1.35em;vertical-align:middle;flex-shrink:0}
+h1,h2,h3,p{margin:0}
+small{font-size:.82em}
+
+#app{position:relative;isolation:isolate;--edge:max(16px,env(safe-area-inset-left));--top:max(16px,env(safe-area-inset-top));--bot:max(16px,env(safe-area-inset-bottom))}
+#app>*{position:absolute}
+#view,#cosmos,#home,#shade,#quiz,#hud,#flash,#vignette{inset:0;width:100%;height:100%}
+#view{touch-action:none;display:block}
+#cosmos{background:radial-gradient(ellipse at 49% 36%,#2077d2 0%,#123480 35%,#081946 63%,#050e30 100%)}
+
+.row{display:flex;align-items:center;justify-content:center;gap:10px}
+.glass,.round,.sub,.formfield{background:linear-gradient(#213c79eb,#0e1f50ed);border:1.5px solid #83dafa85;box-shadow:0 4px 0 #040d32aa,inset 0 1.5px #b5e9ff36;border-radius:18px}
+.round{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:18px;flex:none}
+.sub{padding:12px 18px;min-height:46px}
+.gold{background:linear-gradient(#fff678 0%,#ffcf34 44%,#ffad14 90%);box-shadow:0 6px 0 #bc5508,0 10px 24px #01092866,inset 0 -4px 0 #f8940b,inset 0 3px #fff;border:2px solid #fff284;color:#412106;font-size:20px;font-weight:1000;letter-spacing:-.04em;border-radius:21px;min-height:54px;padding:10px 22px;display:flex;align-items:center;justify-content:center;gap:12px}
+
+#home{display:grid;place-items:center;user-select:none;padding:calc(var(--top) + 52px) var(--edge) calc(var(--bot) + 52px)}
+#nav,#foot{position:absolute;left:var(--edge);right:var(--edge);display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:3}
+#nav{top:var(--top)}
+#foot{bottom:var(--bot)}
+.chip{background:#05164392;border:1px solid #86cdff5c;color:#dbf3ff;display:inline-flex;align-items:center;gap:8px;border-radius:40px;font-size:14px;padding:10px 17px;min-height:44px}
+.chip svg{color:#78edff}
+.chip strong{color:#ffdc52}
+#boot{width:min(94vw,103vh,990px);max-width:100%;display:flex;flex-direction:column;align-items:center;position:relative;gap:1.2vh;padding-bottom:1.8vh}
+#logo{width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 12px 16px #00084974);animation:float 5s ease-in-out infinite;pointer-events:none}
+#entry{width:min(clamp(260px,43vh,420px),88vw);max-width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(10px,2vh,22px);margin-top:-2.5vh;z-index:1}
+.formfield{width:100%;min-width:0;background:#071638dc;display:flex;align-items:center;gap:8px;padding:0 17px;height:clamp(48px,6.6vh,64px);border:2px solid #85d6ffad;color:#95eaff}
+.formfield input{width:0;min-width:0;flex:1 1 0;background:none;border:none;color:#fff;outline:0;font-size:18px;text-align:center;padding-right:24px}
+.formfield:focus-within{border-color:#fff7ae}
+.formfield input::placeholder{color:#c2d3ed;font-weight:600;font-size:16px}
+#go{width:100%;min-width:0;font-size:clamp(22px,3.1vh,32px);height:clamp(60px,8.5vh,78px);border-radius:26px}
+#go svg{width:1.05em}
+#msg{position:absolute;top:100%;left:0;right:0;color:#ffdf79;text-align:center;font-size:14px}
+.route{letter-spacing:.04em;color:#cfeeff;text-shadow:0 2px 5px #010833;font-size:14px;margin-top:1.6vh;display:flex;gap:10px;align-items:center}
+.route i{height:4px;width:4px;background:#66edff;border-radius:50%}
+
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes pop{0%{opacity:0;transform:scale(.9)}100%{opacity:1;transform:scale(1)}}
+@keyframes up{from{transform:translateY(12px);opacity:0}}
+
+#shade{background:#020e36b8;backdrop-filter:blur(9px);display:grid;place-items:center;padding:16px;z-index:20}
+#panel{position:relative;background:linear-gradient(155deg,#203f80,#101e50 63%,#112358);border:2px solid #6abcff9c;box-shadow:0 15px 65px #0007,inset 0 2px #fff3;border-radius:28px;padding:clamp(16px,2.8vw,28px);width:min(100%,540px);max-height:95%;overflow:auto;overscroll-behavior:contain;animation:pop .2s;overflow-wrap:anywhere}
+#panel h2{font-size:25px;font-weight:950;margin-bottom:10px;letter-spacing:-1px}
+#panel p{color:#cee5fa;margin:7px 0;font-size:15px}
+#panel .gold,#panel .sub{width:100%;margin-top:9px}
+#panel .close{position:absolute;right:16px;top:15px;width:38px;height:38px;font-size:15px}
+#panel .pair{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #ffffff20;padding:9px 0}
+#panel .pair b{color:#83f3ff}
+#panel h3{margin:12px 0 5px;color:#ffdf73}
+#panel select{width:100%;background:#102353;border:1px solid #82beeb;padding:9px;border-radius:10px}
+#panel .headline{font-size:38px;color:#ffdd53;letter-spacing:-1.7px;text-align:center;font-weight:950;line-height:1.15}
+#panel .info{padding:12px;background:#09184280;border-radius:14px;font-weight:550;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+#panel .highlight{border-color:#ffce36;color:#ffe264}
+#panel .listitem{text-align:left;font-size:15px}
+.ranklist{display:grid;gap:7px;margin:10px 0}
+.rankitem{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;padding:9px 12px;background:#09184299;border:1px solid #6abcff40;border-radius:14px;font-size:14px}
+.rankitem.top1{border-color:#ffdc4b;background:linear-gradient(120deg,#3d2f0c99,#152557aa)}
+.rankitem.top2{border-color:#b8dfff99}
+.rankitem.top3{border-color:#f0a16899}
+.ranknum{font-size:16px;font-weight:950;text-align:center;color:#9defff}
+.rankmeta{min-width:0;text-align:left}
+.rankname{font-weight:850;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ranksub{font-size:12px;color:#9ec5ef}
+.rankscore{font-size:16px;font-weight:950;color:#ffdc4b;font-variant-numeric:tabular-nums;white-space:nowrap}
+.volbox{margin:10px 0;padding:12px 14px;background:#09184280;border:1px solid #6abcff44;border-radius:16px;display:grid;gap:10px}
+.volrow{display:grid;grid-template-columns:auto 1fr 44px;align-items:center;gap:10px;font-size:14px;color:#dff4ff}
+.volrow span{min-width:68px;text-align:left}
+.volrow b{text-align:right;color:#83f3ff;font-variant-numeric:tabular-nums}
+.volrow input[type=range]{width:100%;accent-color:#54f4ff;cursor:pointer;height:6px;margin:0}
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;font-size:13px;color:#cee5fa}
+.stages span{background:#09184280;border:1px solid #6abcff38;border-radius:10px;padding:4px 6px;white-space:nowrap;text-align:center}
+#media2 img{max-width:100%;max-height:22vh}
+#media2 table{margin:8px auto;border-collapse:collapse}
+#media2 td{border:1px solid #659ac5;padding:4px 8px;font-size:14px}
+#panel,#readzone,#feedback,.choice span{scrollbar-width:thin;scrollbar-color:#68d6ff7a #06143640}
+.sm{font-size:13px;color:#abd4ff;line-height:1.5}
+.center{text-align:center}
+
+#hud,#quiz,#flash,#vignette,#warp{pointer-events:none;user-select:none}
+#hud button,#quiz button,#readzone{pointer-events:auto}
+#vignette{box-shadow:inset 0 0 15vmin #07265240}
+#flash{transition:opacity .26s;opacity:0}
+#warp{inset:0;width:100%;height:100%;opacity:0;z-index:9}
+#worldBanner{position:absolute;left:50%;top:22%;transform:translate(-50%,-10px) scale(.92);opacity:0;pointer-events:none;z-index:13;padding:12px 26px;border-radius:26px;background:linear-gradient(145deg,#071940f2,#142d66eb);border:2px solid #7cf7ff;box-shadow:0 10px 30px #0008,0 0 28px #4ceeff66;text-align:center;transition:opacity .32s ease,transform .36s cubic-bezier(.22,1,.36,1)}
+#worldBanner.on{opacity:1;transform:translate(-50%,0) scale(1)}
+#worldBanner small{display:block;font-size:12px;letter-spacing:.14em;color:#9df5ff;font-weight:800}
+#worldBanner b{display:block;font-size:clamp(20px,3.2vw,30px);font-weight:950;color:#fff;text-shadow:0 2px 10px #0008}
+#stats{display:flex;align-items:flex-start;justify-content:space-between;position:absolute;left:var(--edge);right:var(--edge);top:var(--top);gap:10px}
+#scorebox,#statright,.place{background:linear-gradient(150deg,#071839eb,#142857dd);border:1px solid #adf1ff8c;border-radius:18px;box-shadow:0 5px 14px #00174522;padding:10px 18px;font-variant-numeric:tabular-nums}
+#scorebox{min-width:145px}
+#category{font-size:11px;color:#b0faff}
+#app.ask #category,#app.ask #crys{display:none}
+#quiz.graded.cross #choices{display:grid;pointer-events:none}
+#quiz.graded.cross .choice{pointer-events:none}
+#quiz.graded.cross #feedback{top:24%}
+.choice{min-width:0}
+#score{font-size:26px;font-weight:950;line-height:1.15;color:#ffdc4b;letter-spacing:-1px}
+#crys{display:flex;align-items:center;gap:5px;font-size:14px;color:#fff;transition:transform .13s ease,filter .13s ease}
+#crys.pop{transform:scale(1.22);filter:drop-shadow(0 0 8px #54f8ff)}
+#crys svg{color:#54f4ff}
+#progress{width:min(39vw,450px);text-align:center}
+.place{padding:7px 16px;margin:0 auto;font-size:16px;line-height:1.35;display:inline-block}
+.place b{color:#9defff}
+.steps{margin-top:8px;display:flex;gap:4px;filter:drop-shadow(0 1px 3px #01133272)}
+.steps div{background:#0a1d49a3;flex:1;height:10px;border-radius:5px;border:1px solid #ffffffba;overflow:hidden}
+.steps b{background:linear-gradient(90deg,#24e8ff,#84ffd9);display:block;height:100%;width:0}
+#statright{font-size:14px;text-align:center;padding:8px 12px}
+#next{color:#8feeff;font-size:16px}
+
+#control{position:absolute;bottom:var(--bot);left:var(--edge);right:var(--edge);display:flex;align-items:center;justify-content:space-between;gap:8px}
+#control .round{width:58px;height:58px;background:#082651b8;border:2px solid #caf9ffb0}
+#pulse{padding:9px 18px;font-size:16px;min-width:125px}
+#pulse.lit{background:linear-gradient(#15eed9,#007fb6);box-shadow:0 0 20px #00e5ff}
+#pulse span{display:block;font-size:12px}
+#tip,#counter,#toast,#fx{position:absolute;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none}
+#fx{top:calc(var(--top) + 64px);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:94vw;z-index:11}
+.badge{background:#081c48eb;border:1.5px solid #6ef7ff;border-radius:16px;padding:4px 12px;font-size:13px;color:#dffaff;box-shadow:0 3px 10px #0006;white-space:nowrap}
+.badge.warn{border-color:#ffaa3b;color:#ffe28a;background:#3a1909eb}
+.badge.danger{border-color:#ff5b6e;color:#ffd0d6;background:#440c1beb}
+#app:has(#fx:not([hidden])) #toast{top:max(22%,116px)}
+#tip{bottom:calc(var(--bot) + 86px);background:#08163bd9;border-radius:20px;padding:8px 16px;color:#fff;font-size:15px;width:max-content;max-width:94vw}
+#counter{top:27%;font-size:min(17vh,132px);font-weight:1000;text-shadow:0 6px #11296c,0 0 16px #75f4ff;color:#ffeb6a}
+#toast{top:20%;font-size:clamp(18px,3vw,31px);text-shadow:0 3px 4px #000b,1px 0 5px #094576;font-weight:950;width:max-content;max-width:94%;padding:6px 18px;background:#081c48e8;border:1px solid #8eeaff8c;border-radius:25px;z-index:12}
+
+#readzone{position:absolute;top:max(84px,13%);left:50%;transform:translateX(-50%);width:min(94%,800px);max-height:37%;overflow:auto;background:#08183bf5;border:2px solid #8bdaff;border-radius:24px;box-shadow:0 10px 40px #0514334a;padding:14px 22px 17px;text-align:center;touch-action:pan-y}
+#readzone header{display:flex;align-items:center;justify-content:space-between;color:#84edf9;font-size:14px;gap:8px}
+#clock{color:#ffe37c;font-variant-numeric:tabular-nums}
+#timer{height:8px;margin:9px 0 12px;border-radius:20px;background:#edfaff2b;overflow:hidden}
+#bar{height:100%;width:100%;background:linear-gradient(90deg,#39e8c1,#87efff);transform-origin:left}
+#prompt{font-size:clamp(18px,2.6vw,25px);line-height:1.4;overflow-wrap:anywhere}
+#media img{max-width:100%;max-height:18vh}
+#media table{margin:8px auto;border-collapse:collapse}
+#media td{border:1px solid #659ac5;padding:4px 8px;font-size:14px}
+#choices{position:absolute;left:50%;bottom:calc(var(--bot) + 12px);width:min(95%,920px);transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(6px,1.5vw,20px)}
+.choice{position:relative;font-size:clamp(16px,2.1vw,22px);min-height:104px;background:linear-gradient(#183c74f5,#081840fa);border:3px solid var(--t);border-radius:22px;display:flex;align-items:center;flex-direction:column;gap:6px;padding:12px 8px;box-shadow:0 6px 0 #051034a6;overflow-wrap:anywhere;word-break:normal;white-space:pre-wrap}
+.choice b{font-size:16px;color:var(--t);display:flex;gap:9px;align-items:center}
+.choice span{max-height:18vh;overflow:auto;width:100%}
+.choice.correct{background:#006f55;border-color:#84ffe3}
+.choice.wrong{background:#943655;border-color:#ff9ca7}
+.choice.dim{opacity:.46}
+#feedback{position:absolute;left:50%;top:43%;width:min(92%,660px);transform:translate(-50%,-50%);text-align:center;border:2px solid #a3f6fa;background:#09183ff5;border-radius:24px;box-shadow:0 10px 30px #081d5261;padding:14px 17px;max-height:52%;overflow:auto;pointer-events:auto}
+#verdict{font-size:clamp(20px,3.5vw,32px);font-weight:950}
+#award{color:#ffdc61;margin-top:5px}
+#reason{font-size:16px;font-weight:600;margin-top:6px}
+#cont{margin:12px auto 6px;min-height:44px;font-size:17px}
+#quiz.graded #readzone,#quiz.graded #choices{display:none}
+#quiz.graded #feedback{top:29%;max-height:45%}
+#quiz.graded.cross #feedback{top:25%;max-height:22%}
+#app:has(#toast:not([hidden])) #tip,#app:has(#worldBanner.on) #toast{display:none}
+[hidden]{display:none!important}
+
+/* Mobile GPU optimization: skip expensive full-screen backdrop blur on coarse/small screens */
+@media(max-width:768px),(pointer:coarse){
+  #shade{backdrop-filter:none;background:#020e36ea}
+  .steps{filter:none}
+  #vignette{box-shadow:none}
+}
+@media(max-width:650px){
+  #app{--edge:10px;--top:max(12px,env(safe-area-inset-top));--bot:max(14px,env(safe-area-inset-bottom))}
+  #home{padding:calc(var(--top) + 48px) var(--edge) calc(var(--bot) + 48px)}
+  #boot{width:100%;max-width:100%}
+  #entry{margin-top:0;width:min(88vw,340px);max-width:100%}
+  .round{width:44px;height:44px}
+  .chip{font-size:12px;padding:8px 12px}
+  .route{font-size:13px}
+  #control .round{width:47px;height:47px}
+  #control .row{gap:6px}
+  #pulse{min-width:78px;font-size:14px;padding:8px}
+  #scorebox,#statright,.place{min-width:0;padding:7px 9px;border-radius:13px;font-size:12px}
+  #scorebox{min-width:76px}
+  #score{font-size:19px}
+  #crys{font-size:12px}
+  #next{font-size:12px}
+  #progress{width:auto;flex:1}
+  #statright{display:none}
+  #stats{gap:5px}
+  .place b{display:block}
+  .steps{margin-top:4px;gap:2px}
+  .steps div{height:7px}
+  #readzone{padding:11px 12px;top:12%}
+  #readzone header{font-size:12px}
+  #choices{bottom:var(--bot)}
+  .choice{padding:10px 4px;border-radius:16px;line-height:1.3;border-width:2px;min-height:96px}
+  .choice b{font-size:14px}
+  #quiz.graded #feedback{top:34%}
+  #fx{top:calc(var(--top) + 62px);flex-wrap:nowrap;gap:4px}
+  .badge{font-size:11px;padding:3px 9px}
+  #app:has(#fx:not([hidden])) #toast{top:max(22%,108px);font-size:14px}
+  #worldBanner{top:max(24%,124px);padding:9px 20px}
+  #tip{font-size:13px;bottom:calc(var(--bot) + 75px)}
+}
+@media(max-height:500px) and (orientation:portrait){
+  #app{--top:8px;--bot:8px}
+  #home{padding:52px var(--edge) 48px}
+  #boot{gap:6px;padding-bottom:0;max-height:100%}
+  #logo{max-height:max(72px,calc(100vh - 220px));width:auto;max-width:100%}
+  #entry{gap:8px;margin-top:0}
+  .formfield{height:42px;padding:0 12px}
+  .formfield input{font-size:15px;padding-right:10px}
+  .formfield input::placeholder{font-size:14px}
+  #go{height:46px;min-height:44px;font-size:19px;border-radius:18px}
+  .chip{min-height:36px;padding:5px 11px;font-size:12px}
+  .round{width:38px;height:38px}
+  .route{display:none}
+}
+@media(max-height:580px) and (orientation:landscape){
+  #app{--top:8px;--bot:10px}
+  #home{padding:calc(var(--top) + 46px) var(--edge) calc(var(--bot) + 42px)}
+  #boot{width:min(92vw,100%,1100px);max-width:100%;flex-direction:row;gap:12px;padding-bottom:0}
+  #logo{width:54%;max-height:calc(100vh - 110px)}
+  #entry{width:44%;max-width:340px;margin:0;gap:10px}
+  #foot .chip{font-size:12px;padding:5px 12px;min-height:35px}
+  .route{position:absolute;bottom:0;right:0;width:44%;font-size:11px;justify-content:center}
+  #go{height:50px;min-height:46px;font-size:19px}
+  .formfield{height:42px;padding:0 12px}
+  .formfield input{font-size:15px;padding-right:10px}
+  .formfield input::placeholder{font-size:14px}
+  #scorebox,#statright,.place{padding:4px 10px;font-size:12px;min-width:0}
+  #score{font-size:18px}
+  #crys{font-size:12px}
+  #category{display:none}
+  .round,#control .round{width:44px;height:44px}
+  #pulse{padding:3px 8px;font-size:14px}
+  #tip,#toast{top:23%;padding:4px 10px;font-size:13px}
+  #fx{top:48px}
+  .badge{font-size:11px;padding:3px 9px}
+  .choice{min-height:64px;padding:4px;border-radius:15px;font-size:16px;gap:2px}
+  .choice span{max-height:21vh}
+  #choices{bottom:10px;width:86%}
+  .choice b{font-size:13px}
+  #readzone{top:12px;width:60%;padding:8px 14px;max-height:44%}
+  #readzone header{font-size:12px}
+  #prompt{font-size:16px}
+  #timer{margin:4px 0;height:5px}
+  #quiz.graded #feedback{max-height:85%;top:50%;left:32%;width:53%}
+  #quiz.graded.cross #feedback{left:50%;width:60%;top:20%}
+  #verdict{font-size:clamp(16px,2.6vw,22px)}
+  #reason{font-size:14px}
+  #app.ask #progress,#app.ask #statright{visibility:hidden}
+  .steps{margin-top:4px}
+}
+@media(max-height:390px){.route{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(min-aspect-ratio:6/5){
+  #tip{bottom:auto;top:max(18%,92px);box-shadow:0 4px 15px #07143926}
+  #toast{top:max(18%,90px);font-size:clamp(16px,2.4vw,25px)}
+}
+@media(max-width:345px){
+  #control .round{width:41px;height:41px}
+  #pulse{min-width:72px;padding:8px 3px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<main id="app">
+  <canvas id="view" aria-label="세 갈래 과학 탐사로"></canvas>
+  <canvas id="cosmos"></canvas>
+
+  <section id="home">
+    <div id="nav">
+      <div class="row">
+        <button class="chip" id="bestBtn"><i data-i="cup"></i><span>최고 기록　<strong id="best">—</strong></span></button>
+        <button class="chip" id="rankBtn"><i data-i="rank"></i><span>TOP 랭킹</span></button>
+      </div>
+      <div class="row">
+        <button class="round" id="sound" aria-label="소리 전환"></button>
+        <button class="round" id="settings" aria-label="설정"><i data-i="gear"></i></button>
+      </div>
+    </div>
+    <div id="boot">
+      <img id="logo" alt="사이언스 오디세이" src="./assets/images/logo.webp" decoding="async">
+      <form id="entry" autocomplete="off">
+        <label class="formfield"><i data-i="user"></i><input id="nickname" maxlength="12" placeholder="이름 또는 별명 입력" aria-label="이름 또는 별명" required></label>
+        <button class="gold" id="go" type="submit" disabled>탐사 준비 중…</button>
+      </form>
+      <div class="route">6개 세계<i></i>6,000 m<i></i>퀴즈 24개</div>
+      <div id="msg" role="status"></div>
+    </div>
+    <div id="foot">
+      <button class="chip" id="help"><i data-i="help"></i>게임 방법</button>
+      <button class="chip" id="bankBtn"><i data-i="book"></i><span id="bankLabel">퀴즈 확인 중</span></button>
+    </div>
+  </section>
+
+  <div id="vignette" hidden></div>
+  <div id="warp"></div>
+  <div id="flash"></div>
+  <div id="worldBanner" aria-live="polite"><small></small><b></b></div>
+
+  <section id="hud" hidden>
+    <div id="stats">
+      <div id="scorebox">
+        <div id="category"></div>
+        <div id="score">0</div>
+        <div id="crys"><i data-i="gem"></i><span id="gems">0</span></div>
+      </div>
+      <div id="progress">
+        <div class="place"><span id="place"></span>　<b id="distance"></b></div>
+        <div class="steps" id="steps"></div>
+      </div>
+      <div class="row">
+        <div id="statright"><div id="countQuiz"></div><div id="next"></div></div>
+        <button class="round" aria-label="일시 정지" id="pause"><i data-i="pause"></i></button>
+      </div>
+    </div>
+    <div id="control">
+      <div class="row">
+        <button class="round" data-m="left" aria-label="왼쪽"><i data-i="left"></i></button>
+        <button class="round" data-m="right" aria-label="오른쪽"><i data-i="right"></i></button>
+      </div>
+      <button id="pulse" class="glass" data-m="pulse">탐사 펄스<span id="charge">0 / 2</span></button>
+      <div class="row">
+        <button class="round" data-m="down" aria-label="슬라이딩"><i data-i="down"></i></button>
+        <button class="round" data-m="up" aria-label="점프"><i data-i="up"></i></button>
+      </div>
+    </div>
+    <div id="counter" hidden></div>
+    <div id="fx" hidden></div>
+    <div id="tip" hidden></div>
+  </section>
+
+  <section id="quiz" hidden>
+    <div id="readzone">
+      <header><span id="qn"></span><span id="maxp"></span><span id="clock"></span></header>
+      <div id="timer"><div id="bar"></div></div>
+      <div id="prompt"></div>
+      <div id="media"></div>
+    </div>
+    <div id="choices"></div>
+    <div id="feedback" hidden aria-live="polite">
+      <div id="verdict"></div>
+      <div id="award"></div>
+      <div id="reason"></div>
+      <button id="cont" class="gold" hidden>계속 달리기 <small>(아무 키 · 터치)</small></button>
+    </div>
+  </section>
+
+  <div id="toast" hidden role="status"></div>
+  <section id="shade" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></div></section>
+  <input type="file" id="bankFile" accept=".json,application/json" hidden>
+</main>
+
+<script src="./assets/vendor/three.min.js"></script>
+<script>
+'use strict';
+
+// ============================================================================
+// 1. CONFIGURATION, ASSETS & DEVICE DETECTION
+// ============================================================================
+const ASSETS = {
+  bgm: './assets/audio/bgm.ogg',
+  heroModel: './assets/hero/hero-model.js',
+  heroMap: './assets/hero/map.png',
+  heroRough: './assets/hero/roughness.png',
+  heroNormal: './assets/hero/normal.png',
+  quizJson: './assets/quiz.json',
+  quizJs: './assets/quiz.js'
+};
+
+// ▼ Firebase 설정: Realtime Database 사용 시 databaseURL 입력, Firestore만 사용 시 projectId 입력
+const FIREBASE_CONFIG = {
+  databaseURL: 'https://science-odyssey-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: '',
+  collection: 'records'
+};
+
+const T = THREE;
+const pi = Math.PI;
+const SEARCH = new URLSearchParams(location.search);
+const dev = SEARCH.get('dev') === '1';
+const URL_SEED = (() => {
+  const raw = SEARCH.get('seed');
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? (n >>> 0) : null;
+})();
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const IS_MOBILE = matchMedia('(pointer:coarse)').matches
+  || Math.min(screen.width || innerWidth, screen.height || innerHeight) <= 500
+  || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4);
+
+const WORLD_LEN = 1000;
+const QUIZ_PER_WORLD = 4;
+const TOTAL_QUIZZES = 24;
+const TOTAL_DIST = 6000;
+const GEM_CAP = 600;
+const TRAIN_H = 2.25;
+const JET_Y = 5.4;
+const ENV_TYPES = ['city', 'station', 'bridge', 'tunnel', 'park'];
+const OBS_KINDS = ['low', 'high', 'wall', 'train', 'ramp', 'mtrain', 'pillar', 'divider', 'arch'];
+const OBS_CAP = { low: 28, high: 28, wall: 28, train: 20, ramp: 16, mtrain: 16, pillar: 32, divider: 20, arch: 20 };
+
+const BASE = [400, 600, 800, 1000, 1200, 1400];
+const LIMITS = [12, 12, 16, 16, 22, 22];
+const RULE = 'sod-2.0.0';
+const DIFF_RANK = { '하': 0, '중': 1, '상': 2 };
+const STAGE_TARGET = [1.5, 4, 12.5, 15.5, 23.5, 26];
+
+const WORLDS = [
+  ['미래 과학 연구소', 0x64caff, 0xd8f8ff, 0x12d5fc, 0x2273af, 0xe9f7ff, 0xff9342],
+  ['얼음과 화산', 0x6861d2, 0xffc9ae, 0x47faff, 0x39508c, 0xc3eaff, 0xff592d],
+  ['거대 생명체의 숲', 0x18acd2, 0xc4ffb2, 0xbaff39, 0x096a65, 0xcded9d, 0xfb4ca6],
+  ['중력 실험 도시', 0x3184ff, 0xf0feff, 0xffdc28, 0x365f9d, 0xe8f5ff, 0x0cd3fc],
+  ['공기 압축 공장', 0xfe9850, 0xffedc4, 0x23ece2, 0x1d6779, 0xffdeb2, 0xff7620],
+  ['달 탐사 기지', 0x030d40, 0x646fc0, 0xfd9833, 0x42588b, 0xf6f1ff, 0x35cffe],
+  ['차원 혼합 지대', 0x260579, 0xfa77ff, 0x36faff, 0x6023ad, 0xc4bcff, 0xff4be0]
+];
+
+const WORLD_THEME = [
+  { deck: '2F 실험 캡슐', deckShort: '실험 캡슐', mover: '호버 셔틀', warn: '호버 셔틀 접근!', divider: '에너지 난간', arch: '격벽 충돌!', horn: [440, 587, 'sine'] },
+  { deck: '2F 화산 암반', deckShort: '화산 암반', mover: '용암 탐사차', warn: '용암 탐사차 접근!', divider: '수정 암석', arch: '용암 동굴벽 충돌!', horn: [220, 165, 'sawtooth'] },
+  { deck: '2F 거대 통나무', deckShort: '거대 통나무', mover: '거대 멧돼지', warn: '거대 멧돼지 돌진!', divider: '수풀 울타리', arch: '덩굴 동굴벽 충돌!', horn: [150, 108, 'sawtooth'] },
+  { deck: '2F 부양 데크', deckShort: '부양 데크', mover: '반중력 포드', warn: '반중력 포드 접근!', divider: '자기장 난간', arch: '중력 격벽 충돌!', horn: [523, 698, 'triangle'] },
+  { deck: '2F 압축 탱크', deckShort: '압축 탱크', mover: '증기 카트', warn: '증기 카트 접근!', divider: '안전 난간', arch: '공장 격벽 충돌!', horn: [293, 349, 'sawtooth'] },
+  { deck: '2F 탐사 모듈', deckShort: '탐사 모듈', mover: '월면 로버', warn: '월면 로버 접근!', divider: '가이드 펜스', arch: '기지 격벽 충돌!', horn: [392, 523, 'triangle'] },
+  { deck: '2F 차원 플랫폼', deckShort: '차원 플랫폼', mover: '차원 폭주체', warn: '차원 폭주체 접근!', divider: '차원 장벽', arch: '차원 격벽 충돌!', horn: [494, 370, 'sawtooth'] }
+];
+
+// Minimal emergency fallback if both ./assets/quiz.json and ./assets/quiz.js are unavailable
+const FALLBACK_QUIZ = {
+  version: 'fallback-mini',
+  questions: [
+    { id: 'fb-1', unit: '1. 과학과 인류의 지속가능한 삶', level: 1, difficulty: '하', type: 'choice', prompt: '과학적 탐구에서 어떤 현상을 설명하려고 미리 세우는 잠정적인 가정은 무엇인가요?', options: [{ id: '1', text: '가설' }, { id: '2', text: '결론' }, { id: '3', text: '관찰' }], answerId: '1', explanation: '가설은 자연이나 일상생활의 의문을 설명하려고 미리 세우는 잠정적인 가정입니다.' },
+    { id: 'fb-2', unit: '2. 생물의 구성과 다양성', level: 2, difficulty: '하', type: 'choice', prompt: '생물을 이루는 구조적·기능적 가장 기본 단위는 무엇인가요?', options: [{ id: '1', text: '조직' }, { id: '2', text: '세포' }, { id: '3', text: '기관' }], answerId: '2', explanation: '세포는 생물의 몸을 이루고 생명활동이 일어나는 가장 기본 단위입니다.' },
+    { id: 'fb-3', unit: '3. 열', level: 3, difficulty: '중', type: 'choice', prompt: '열이 물질을 거치지 않고 빛의 형태로 직접 이동하는 방식은 무엇인가요?', options: [{ id: '1', text: '전도' }, { id: '2', text: '복사' }, { id: '3', text: '대류' }], answerId: '2', explanation: '복사는 열이 물질의 도움 없이 진공에서도 직접 이동하는 열 이동 방식입니다.' },
+    { id: 'fb-4', unit: '4. 물질의 상태 변화', level: 4, difficulty: '중', type: 'choice', prompt: '액체가 기체로 변하는 상태 변화는 무엇인가요?', options: [{ id: '1', text: '응고' }, { id: '2', text: '융해' }, { id: '3', text: '기화' }], answerId: '3', explanation: '액체가 열에너지를 흡수해 기체로 변하는 현상을 기화라고 합니다.' },
+    { id: 'fb-5', unit: '5. 힘의 작용', level: 5, difficulty: '상', type: 'choice', prompt: '지구와 달에서 같은 물체를 측정할 때 변하지 않는 양은 무엇인가요?', options: [{ id: '1', text: '질량' }, { id: '2', text: '무게' }, { id: '3', text: '중력의 크기' }], answerId: '1', explanation: '질량은 측정 장소가 바뀌어도 변하지 않는 물체 고유의 양입니다.' },
+    { id: 'fb-6', unit: '7. 태양계', level: 6, difficulty: '상', type: 'choice', prompt: '태양의 연주 운동과 계절별 별자리 변화가 나타나는 원인은 무엇인가요?', options: [{ id: '1', text: '지구의 자전' }, { id: '2', text: '달의 공전' }, { id: '3', text: '지구의 공전' }], answerId: '3', explanation: '태양의 연주 운동과 계절별 별자리 변화는 모두 지구의 공전 때문에 나타납니다.' }
+  ]
+};
+
+// ============================================================================
+// 2. UTILITIES, DOM CACHE & ICONS
+// ============================================================================
+const DOM = {};
+const $ = id => DOM[id] || document.getElementById(id);
+const fmt = x => x.toLocaleString('ko-KR');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const mix = (a, b, t) => a + (b - a) * t;
+const rand = s => () => (((s = (Math.imul(s, 1664525) + 1013904223) >>> 0)) / 4294967296);
+const lane = l => l * 2.4;
+
+function newRunSeed() {
+  if (URL_SEED != null) return URL_SEED;
+  if (globalThis.crypto?.getRandomValues) {
+    const arr = new Uint32Array(1);
+    globalThis.crypto.getRandomValues(arr);
+    return (arr[0] >>> 0) || 1;
+  }
+  return ((Date.now() ^ (Math.random() * 0x7fffffff | 0)) >>> 0) || 1;
+}
+
+const ICONS = {
+  cup: 'M6 3h12v6a6 6 0 0 1-12 0z M6 5H2q0 8 5 8M18 5h4q0 8-5 8M12 15v5m-5 1h10',
+  rank: 'M3 20h18M5 20v-7h4v7M10 20V5h4v15M15 20v-10h4v10',
+  user: 'M16 8a4 4 0 1 1-8 0a4 4 0 1 1 8 0M4 21v-2a8 6 0 0 1 16 0v2',
+  help: 'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1',
+  gear: 'M4 6h6m4 0h6M4 12h10m4 0h2M4 18h2m4 0h10M14 6a2 2 0 1 1-4 0a2 2 0 1 1 4 0M18 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0M10 18a2 2 0 1 1-4 0a2 2 0 1 1 4 0',
+  sound: 'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14',
+  mute: 'M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6l-6 6',
+  book: 'M12 6Q7 3 2 5v14q5-2 10 1q5-3 10-1V5q-5-2-10 1v14',
+  go: 'M6 3v18l15-9z',
+  pause: 'M7 5h2v14H7zM15 5h2v14h-2z',
+  gem: 'M12 2l8 8-8 12-8-12zM5 10h14M12 2l-3 8 3 12 3-12z',
+  close: 'M5 5l14 14M19 5L5 19',
+  left: 'M20 12H4m7-7l-7 7 7 7',
+  right: 'M4 12h16m-7-7l7 7-7 7',
+  up: 'M12 20V4m-7 7l7-7 7 7',
+  down: 'M12 4v16m-7-7l7 7 7-7'
+};
+
+function icon(k) {
+  const fill = (k === 'pause' || k === 'go') ? 'currentColor' : 'none';
+  return `<svg viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
+}
+
+document.querySelectorAll('[id]').forEach(el => { DOM[el.id] = el; });
+document.querySelectorAll('[data-i]').forEach(el => { el.outerHTML = icon(el.dataset.i); });
+
+function show(k, v = true) {
+  const el = $(k);
+  if (el && el.hidden === v) el.hidden = !v;
+}
+
+const txtCache = {};
+function txt(k, v) {
+  const str = String(v);
+  if (txtCache[k] === str) return;
+  const el = $(k);
+  if (!el) return;
+  if (el.textContent !== str) el.textContent = str;
+  if (DOM[k]) txtCache[k] = str;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('Failed to load ' + src));
+    document.head.appendChild(s);
+  });
+}
+
+function decodeBase64Floats(text) {
+  const bin = atob(text);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Float32Array(bytes.buffer);
+}
+
+function decodeBase64Uint32(text) {
+  const bin = atob(text);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Uint32Array(bytes.buffer);
+}
+
+function hashStr(s) {
+  let v = 0;
+  for (let i = 0; i < s.length; i++) v = (Math.imul(v, 31) + s.charCodeAt(i)) >>> 0;
+  return v;
+}
+
+// ============================================================================
+// 3. APPLICATION STATE & AUDIO SYSTEM
+// ============================================================================
+const server = window.ODYSSEY_STORE || null;
+
+let sounds = true, bgmVol = 0.7, sfxVol = 0.8, audioCtx = null, bgm = null;
+let low = false, mode = 'home', run = null, parked = null, course = null;
+let bank = [], bankVersion = '', bankStatus = '', unit = '', activeQuiz = null;
+let toastTime = 0, ready = false, courseSeed = 12345, bankError = '', test = false;
+let limits = LIMITS.slice(), badRows = [];
+let result = null, stateTime = 0, cosmosDirty = false;
+
+try {
+  const sv = JSON.parse(localStorage.getItem('sod_audio_v1') || 'null');
+  if (sv) {
+    if (typeof sv.sounds === 'boolean') sounds = sv.sounds;
+    if (Number.isFinite(sv.bgmVol)) bgmVol = clamp(sv.bgmVol, 0, 1);
+    if (Number.isFinite(sv.sfxVol)) sfxVol = clamp(sv.sfxVol, 0, 1);
+  }
+} catch {}
+
+function saveAudio() {
+  try { localStorage.setItem('sod_audio_v1', JSON.stringify({ sounds, bgmVol, sfxVol })); } catch {}
+}
+
+function soundIcon() {
+  $('sound').innerHTML = icon(sounds && (bgmVol > 0 || sfxVol > 0) ? 'sound' : 'mute');
+}
+
+function unlock() {
+  if (sounds) {
+    try {
+      audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch {}
+  }
+}
+
+function initBgm() {
+  if (bgm || !ASSETS.bgm) return;
+  bgm = new Audio(ASSETS.bgm);
+  bgm.loop = true;
+  bgm.preload = IS_MOBILE ? 'none' : 'metadata';
+  bgm.volume = clamp(bgmVol * 0.65, 0, 1);
+}
+
+function syncBgm(restart = false) {
+  initBgm();
+  if (!bgm) return;
+  const active = sounds && bgmVol > 0 && !parked && (mode === 'count' || mode === 'running' || mode === 'quiz' || mode === 'feed');
+  if (!active) {
+    if (!bgm.paused) bgm.pause();
+    if (mode === 'home' || mode === 'result') try { bgm.currentTime = 0; } catch {}
+    return;
+  }
+  bgm.volume = clamp(bgmVol * ((mode === 'quiz' || mode === 'feed') ? 0.28 : 0.65), 0, 1);
+  if (restart) try { bgm.currentTime = 0; } catch {}
+  if (bgm.paused) bgm.play().catch(() => {});
+}
+
+function beep(f = 520, len = 0.12, type = 'sine', delay = 0, vol = 0.055) {
+  if (!audioCtx || !sounds || sfxVol <= 0) return;
+  const t = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  const peak = Math.max(0.0002, vol * sfxVol * 1.4);
+  osc.frequency.value = f;
+  osc.type = type;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(t);
+  osc.stop(t + len + 0.02);
+}
+
+function chime(freqs) {
+  freqs.forEach((v, i) => beep(v, 0.32, 'sine', i * 0.082));
+}
+
+function notify(s, sec = 1.6) {
+  txt('toast', s);
+  show('toast');
+  toastTime = sec;
+}
+
+let flashTimer = 0;
+function flash(c) {
+  if (reduced) return;
+  const el = $('flash');
+  el.style.boxShadow = 'inset 0 0 105px ' + c;
+  el.style.opacity = '1';
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { el.style.opacity = '0'; }, 240);
+}
+
+// ============================================================================
+// 4. COSMOS HOME BACKDROP (MOBILE-THROTTLED)
+// ============================================================================
+function renderCosmos() {
+  const canvas = $('cosmos');
+  if (canvas.hidden) { cosmosDirty = true; return; }
+  cosmosDirty = false;
+  const c = canvas.getContext('2d');
+  const W = innerWidth, H = innerHeight;
+  const dpr = Math.min(IS_MOBILE ? 1.0 : 1.5, devicePixelRatio || 1);
+  const R = rand(92);
+  canvas.width = Math.max(1, Math.round(W * dpr));
+  canvas.height = Math.max(1, Math.round(H * dpr));
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  function glow(x, y, size, col) {
+    const g = c.createRadialGradient(x, y, 0, x, y, size);
+    g.addColorStop(0, col);
+    g.addColorStop(1, 'transparent');
+    c.fillStyle = g;
+    c.fillRect(x - size, y - size, size * 2, size * 2);
+  }
+
+  glow(0.14 * W, 0.6 * H, 0.54 * H, '#572fb997');
+  glow(0.9 * W, 0.47 * H, 0.65 * H, '#0564a7aa');
+
+  const starLimit = IS_MOBILE ? 420 : 1400;
+  const starCount = Math.min(starLimit, Math.floor(W * H / (IS_MOBILE ? 2000 : 1200)));
+  for (let i = 0; i < starCount; i++) {
+    const x = R() * W, y = R() * H, a = R() ** 5 * 1.75 + 0.38;
+    c.fillStyle = `rgba(202,241,255,${(0.22 + R() * 0.72).toFixed(2)})`;
+    c.beginPath();
+    c.arc(x, y, a, 0, pi * 2);
+    c.fill();
+    if (a > 1.9) {
+      glow(x, y, 18, '#85dffe8c');
+      c.beginPath();
+      c.moveTo(x - 6, y); c.lineTo(x + 6, y);
+      c.moveTo(x, y - 8); c.lineTo(x, y + 8);
+      c.strokeStyle = '#e7ffffac';
+      c.stroke();
+    }
+  }
+
+  function planet(x, y, size, pal, hasRing, tilt) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(tilt);
+    c.scale(size, size);
+    glow(0, 0, 1.6, pal[1] + '77');
+    c.beginPath();
+    c.arc(0, 0, 1, 0, 2 * pi);
+    c.save();
+    c.clip();
+    const g = c.createLinearGradient(0, -1, 0, 1);
+    pal.forEach((col, i) => g.addColorStop(i / (pal.length - 1), col));
+    c.fillStyle = g;
+    c.fillRect(-1, -1, 2, 2);
+    const bands = IS_MOBILE ? 10 : 18;
+    for (let j = 0; j < bands; j++) {
+      const py = R() * 1.9 - 1;
+      c.beginPath();
+      c.moveTo(-1, py);
+      c.quadraticCurveTo(0.2, py + 0.27, 1, py - 0.05);
+      c.lineTo(1, py + 0.1);
+      c.quadraticCurveTo(-0.2, py + 0.39, -1, py + 0.02);
+      c.fillStyle = R() < 0.5 ? '#fff2' : '#260d621f';
+      c.fill();
+    }
+    const l = c.createRadialGradient(0.44, -0.68, 0.03, 0.3, -0.55, 1.46);
+    l.addColorStop(0, '#fff8');
+    l.addColorStop(0.45, '#78faff00');
+    l.addColorStop(0.93, '#040b478a');
+    l.addColorStop(1, '#9165f570');
+    c.fillStyle = l;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
+    if (hasRing) {
+      for (const [width, col] of [[0.2, '#c498fc'], [0.11, '#fff1d1'], [0.045, '#ffb271']]) {
+        c.lineWidth = width;
+        c.strokeStyle = col;
+        c.beginPath();
+        c.ellipse(0, 0, 1.65, 0.27, 0, -0.94, pi + 0.94);
+        c.stroke();
+      }
+    }
+    c.restore();
+  }
+
+  const m = Math.min(W, H);
+  planet(0.079 * W, 0.29 * H, m * 0.125, ['#ffe490', '#ff8068', '#c239a5', '#483698'], true, -0.38);
+  planet(0.952 * W, 0.695 * H, m * 0.165, ['#72fff5', '#188fde', '#4232ba', '#5119a4'], false, 0.49);
+  planet(0.84 * W, 0.18 * H, m * 0.035, ['#85fcfb', '#4c96ff', '#6260e7'], false, -0.22);
+
+  for (const [x, y, len] of [[0.26, 0.12, 0.1], [0.15, 0.76, 0.14], [0.9, 0.39, 0.115], [0.75, 0.85, 0.07]]) {
+    c.save();
+    c.translate(x * W, y * H);
+    c.rotate(-0.57);
+    const g = c.createLinearGradient(0, 0, m * len, 0);
+    g.addColorStop(0, '#aeffff');
+    g.addColorStop(1, '#70dfff00');
+    c.fillStyle = g;
+    c.fillRect(0, -1, len * m, 2);
+    glow(0, 0, 10, '#55e8ff');
+    c.restore();
+  }
+
+  c.save();
+  c.translate(W * 0.5, H + 2.85 * m);
+  c.scale(W / (2 * m), 1);
+  const hg = c.createRadialGradient(0, 0, 2.72 * m, 0, 0, 2.98 * m);
+  hg.addColorStop(0, '#173a92');
+  hg.addColorStop(0.39, '#2361bd');
+  hg.addColorStop(0.47, '#99ffff');
+  hg.addColorStop(0.54, '#2787ff77');
+  hg.addColorStop(1, 'transparent');
+  c.fillStyle = hg;
+  c.fillRect(-m, -3 * m, 2 * m, 0.18 * m);
+  c.restore();
+}
+
+renderCosmos();
+soundIcon();
+
+// ============================================================================
+// 5. 3D ENGINE STATE, HERO LOADER & WORLD GEOMETRY BUILDER
+// ============================================================================
+let renderer, scene, camera, hero, avatar, clips, bones = {};
+let shadow, shield, sky, worldID = -1;
+let roadGroup = null, gemObj, starObj, earth, portal, chaser, chaserEye, jetMesh;
+let hemiLight, sunLight, rimLight, curveMat;
+let obstacles = {}, pickups = {}, envMeshes = {}, themeGeo = {};
+let jetFlames = [], doors = [], sparks = [], sparkMats = [], sparkles = [];
+let camLift = 0, tunnelBlend = 0, tunnelCam = 0, worldTrans = 0, bannerTime = 0;
+let warpColor = '#6ef7ff', warpActive = false, crysPop = 0, clock3 = 0, aspect = 1, slow = 0;
+
+const curveU = { uX: { value: 0 }, uY: { value: -4.2 } };
+const tmpObj = new T.Object3D();
+const scratchCol = new T.Color();
+const pool = {};
+const white = 0xffffff;
+
+// Pre-allocated scratch math objects for zero-GC geometry batching
+const _pObj = new T.Object3D();
+const _pPt = new T.Vector3();
+const _pNrm = new T.Vector3();
+const _pNm = new T.Matrix3();
+const _pCol = new T.Color();
+let batch = null;
+
+function resize() {
+  if (!renderer) return;
+  aspect = innerWidth / Math.max(1, innerHeight);
+  const maxDpr = low ? 0.8 : IS_MOBILE ? 1.0 : 1.5;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, maxDpr));
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = aspect;
+  camera.fov = aspect < 0.7 ? 68 : 56;
+  camera.updateProjectionMatrix();
+}
+
+let resizeTimer = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    renderCosmos();
+    resize();
+  }, 80);
+});
+
+async function loadHero() {
+  const loader = new T.TextureLoader();
+  const modelPromise = window.ODYSSEY_HERO
+    ? Promise.resolve()
+    : loadScript(ASSETS.heroModel);
+
+  // Mobile uses map-only Lambert material to cut VRAM (~32MB) & fragment cost while keeping crisp colors.
+  // Desktop loads all 3 PBR maps (map, roughness, normal).
+  const texPromise = IS_MOBILE
+    ? loader.loadAsync(ASSETS.heroMap).then(map => {
+        map.colorSpace = T.SRGBColorSpace;
+        return new T.MeshLambertMaterial({ map });
+      })
+    : Promise.all([
+        loader.loadAsync(ASSETS.heroMap),
+        loader.loadAsync(ASSETS.heroRough),
+        loader.loadAsync(ASSETS.heroNormal)
+      ]).then(([map, roughnessMap, normalMap]) => {
+        map.colorSpace = T.SRGBColorSpace;
+        return new T.MeshStandardMaterial({ map, roughnessMap, normalMap, roughness: 1, metalness: 0 });
+      });
+
+  const [, mat] = await Promise.all([modelPromise, texPromise]);
+  const payload = window.ODYSSEY_HERO;
+  if (!payload?.model || !payload?.vertsB64) {
+    throw new Error('Hero model data missing from ' + ASSETS.heroModel);
+  }
+
+  const model = payload.model;
+  clips = model.clips;
+  hero = new T.Group();
+  avatar = new T.Group();
+  hero.add(avatar);
+  scene.add(hero);
+
+  const verts = decodeBase64Floats(payload.vertsB64);
+  const interleaved = new T.InterleavedBuffer(verts, 8);
+  payload.vertsB64 = null; // Free ~2.3MB base64 string on mobile RAM
+
+  for (const item of model.parts) {
+    let obj;
+    if (item.len) {
+      const geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.InterleavedBufferAttribute(interleaved, 3, 0));
+      geo.setAttribute('normal', new T.InterleavedBufferAttribute(interleaved, 3, 3));
+      geo.setAttribute('uv', new T.InterleavedBufferAttribute(interleaved, 2, 6));
+      geo.setIndex(new T.BufferAttribute(decodeBase64Uint32(item.indices), 1));
+      item.indices = ''; // Release base64 index string
+      obj = new T.Mesh(geo, mat);
+      obj.frustumCulled = false;
+    } else {
+      obj = new T.Group();
+    }
+    obj.name = item.name;
+    obj.userData.off = item.off;
+    obj.position.fromArray(item.off);
+    (bones[item.parent] || avatar).add(obj);
+    bones[item.name] = obj;
+  }
+
+  avatar.scale.setScalar(0.00328);
+  pose('Idle', 0);
+}
+
+function pose(name, t, slide = 0) {
+  const m = clips[name];
+  const v = clamp(t, 0, 1) * (m.frames.length - 1);
+  const a = m.frames[Math.floor(v)], b = m.frames[Math.ceil(v)], k = v % 1;
+  for (const key in a) {
+    const el = bones[key], u = a[key], w = b[key], off = el.userData.off;
+    const dx = mix(u.d[0], w.d[0], k);
+    const dy = (name === 'Jump' && key === 'Body') ? 0 : mix(u.d[1], w.d[1], k);
+    const dz = mix(u.d[2], w.d[2], k);
+    el.position.set(off[0] + dx, off[1] + dy, off[2] + dz);
+    el.rotation.set(
+      mix(u.r[0], w.r[0], k) * pi / 180,
+      mix(u.r[1], w.r[1], k) * pi / 180,
+      mix(u.r[2], w.r[2], k) * pi / 180
+    );
+    el.visible = mix(u.s[0], w.s[0], k) > 0.5;
+  }
+  if (slide) {
+    bones.Body.rotation.x -= slide * 0.84;
+    bones.Head.rotation.x += slide * 0.32;
+    for (const side of ['L', 'R']) {
+      bones['Thigh' + side].rotation.x = -1.32 * slide;
+      bones['Shin' + side].rotation.x = 0.12 * slide;
+      bones['Arm' + side].rotation.x = 0.57 * slide;
+    }
+    bones.Body.position.y -= slide * 43;
+  }
+}
+
+function part(type, color, x, y, z, X, Y, Z, rz = 0, ry = 0, rx = 0) {
+  const geo = pool[type];
+  _pObj.position.set(x, y, z);
+  _pObj.rotation.set(rx, ry, rz);
+  _pObj.scale.set(X, Y, Z);
+  _pObj.updateMatrix();
+  _pNm.getNormalMatrix(_pObj.matrix);
+  _pCol.setHex(color);
+  const posAttr = geo.attributes.position;
+  const nrmAttr = geo.attributes.normal;
+  const bp = batch.p, bn = batch.n, bc = batch.c;
+  const r = _pCol.r, g = _pCol.g, b = _pCol.b;
+  for (let i = 0, n = posAttr.count; i < n; i++) {
+    _pPt.fromBufferAttribute(posAttr, i).applyMatrix4(_pObj.matrix);
+    _pNrm.fromBufferAttribute(nrmAttr, i).applyNormalMatrix(_pNm);
+    bp.push(_pPt.x, _pPt.y, _pPt.z);
+    bn.push(_pNrm.x, _pNrm.y, _pNrm.z);
+    bc.push(r, g, b);
+  }
+}
+
+function build(fn) {
+  batch = { p: [], n: [], c: [] };
+  fn();
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(batch.p, 3));
+  g.setAttribute('normal', new T.Float32BufferAttribute(batch.n, 3));
+  g.setAttribute('color', new T.Float32BufferAttribute(batch.c, 3));
+  batch = null;
+  return g;
+}
+
+const box = (...a) => part('box', ...a);
+const cyl = (c, x, y, z, r, h, rz = 0, ry = 0, rx = 0) => part('cyl', c, x, y, z, r, h, r, rz, ry, rx);
+const orb = (c, x, y, z, r, h = r, w = r) => part('sphere', c, x, y, z, r, h, w);
+const ring = (c, x, y, z, r, rz = 0, ry = 0, rx = 0) => part('ring', c, x, y, z, r, r, r, rz, ry, rx);
+
+function buildTile(w, env = 'city') {
+  const [, , , trim, metal, light, alt] = WORLDS[w];
+  const R = rand(875 + w + (ENV_TYPES.indexOf(env) + 1) * 31);
+  return build(() => {
+    const isBridge = env === 'bridge', isTunnel = env === 'tunnel', isStation = env === 'station', isPark = env === 'park';
+    const baseCol = w === 2 ? 0x4c3422 : w === 1 ? 0x322b44 : w === 5 ? 0x5c627a : isTunnel ? 0x112046 : metal;
+    box(baseCol, 0, -0.53, -15, 8, 0.85, 30);
+
+    for (let i = 0; i < 10; i++) {
+      const z = -1.5 - 3 * i;
+      for (let l = -1; l <= 1; l++) {
+        const tileCol = isTunnel
+          ? (w === 2 ? 0x6e8a4e : w === 1 ? 0x606b8c : 0xb9d6ec)
+          : w === 1 ? (l < 0 ? 0xbcecff : l > 0 ? 0x7b6070 : 0xdbe6f2)
+          : w === 2 ? (i % 2 ? 0xbfd97b : 0xb0cf6c)
+          : w === 5 ? (i % 2 ? 0xd9dce8 : 0xcfd3e2)
+          : light;
+        box(tileCol, l * 2.4, -0.105, z, 2.365, 0.21, 2.968);
+        if (w === 2) {
+          if (i % 2 === 0) box(0x8a5b36, l * 2.4, 0.005, z, 1.72, 0.025, 0.55);
+          else box(0x69b856, l * 2.4 + (i % 3 - 1) * 0.55, 0.006, z, 0.38, 0.02, 0.32);
+        } else if (w === 3) {
+          box(trim, l * 2.4 - 0.22, 0.005, z, 0.38, 0.015, 0.12, 0, 0.65, 0);
+          box(trim, l * 2.4 + 0.22, 0.005, z, 0.38, 0.015, 0.12, 0, -0.65, 0);
+        } else if (w === 5) {
+          for (const j of [-1, 1]) box(0x8e95b0, l * 2.4 + j * 0.62, 0.004, z, 0.24, 0.012, 1.6);
+        } else {
+          for (const j of [-1, 1]) box(i % 2 ? metal : trim, l * 2.4 + j * 0.96, 0.003, z + 0.92, 0.13, 0.013, 0.26);
+        }
+      }
+      for (const j of [-1, 1]) {
+        const curbCol = w === 2 ? 0x664228 : w === 1 ? (j < 0 ? 0x84e3ff : 0x4a293a) : w === 5 ? 0xa4abc2 : white;
+        const accentCol = w === 2 ? 0x50b848 : w === 1 ? (j < 0 ? 0xd4fbff : 0xff6e2b) : trim;
+        box(curbCol, j * 3.79, 0.03, z, 0.38, 0.3, 2.96);
+        box(accentCol, j * 3.8, 0.19, z, 0.26, 0.06, 2.82);
+        if (w !== 2 && w !== 5) box(trim, j * 1.2, 0.004, z, 0.042, 0.012, 2.85);
+        else if (w === 2) box(0x74a348, j * 1.2, 0.005, z, 0.09, 0.014, 2.1);
+        else box(0x9ca4bf, j * 1.2, 0.004, z, 0.06, 0.012, 1.8);
+        if (i % 2 === 0) {
+          if (w === 2) { cyl(0x5b3923, j * 4, 0.45, z, 0.14, 0.92); orb(0x3dc468, j * 4, 0.94, z, 0.24, 0.18, 0.24); }
+          else if (w === 1) { part('crystal', j < 0 ? 0x7eeeff : 0xff6f30, j * 4, 0.48, z, 0.2, 0.55, 0.2, j * 0.2); }
+          else if (w === 3) { cyl(metal, j * 4, 0.42, z, 0.12, 0.85); ring(trim, j * 4, 0.95, z, 0.24, 0, 0, pi / 2); }
+          else if (w === 4) { cyl(alt, j * 4, 0.46, z, 0.16, 0.92); box(white, j * 4, 0.96, z, 0.28, 0.16, 0.28); }
+          else if (w === 5) { cyl(0x7c86a8, j * 4, 0.45, z, 0.1, 0.9); orb(trim, j * 4, 0.96, z, 0.16); }
+          else { box(metal, j * 4, 0.47, z, 0.2, 1, 0.3); box(white, j * 4, 0.99, z, 0.28, 0.13, 0.42); }
+        }
+      }
+    }
+
+    for (const j of [-1, 1]) {
+      if (w === 2) box(0x5c3c24, j * 4, 0.62, -15, 0.11, 0.11, 30);
+      else if (w === 1) box(j < 0 ? 0x66dcff : 0xff6a28, j * 4, 0.65, -15, 0.1, 0.12, 30);
+      else { box(trim, j * 4, 0.73, -15, 0.09, 0.13, 30); box(metal, j * 4, 0.57, -15, 0.08, 0.09, 30); }
+
+      if (isTunnel) {
+        if (w === 2) {
+          box(0x3a2518, j * 4.6, 2.3, -15, 1.0, 5.4, 30);
+          for (let i = 0; i < 5; i++) { const z = -3 - i * 6; cyl(0x4f321f, j * 4.15, 2.2, z, 0.32, 4.8); orb(0x2fa859, j * 3.95, 3.2, z, 0.65, 0.55, 0.8); orb(0xffe875, j * 3.7, 2.8, z, 0.14); }
+        } else if (w === 1) {
+          box(j < 0 ? 0x17406b : 0x3b1b29, j * 4.6, 2.3, -15, 1.0, 5.4, 30);
+          for (let i = 0; i < 5; i++) { const z = -3 - i * 6; part('crystal', j < 0 ? 0x6ae8ff : 0xff6e2b, j * 4.05, 2.4, z, 0.38, 1.35, 0.45, j * 0.25); }
+        } else {
+          box(w === 6 ? 0x240b4d : 0x162954, j * 4.6, 2.3, -15, 0.9, 5.4, 30);
+          for (let i = 0; i < 5; i++) { const z = -3 - i * 6; box(metal, j * 4.1, 2.3, z, 0.25, 4.9, 0.45); box(trim, j * 4.02, 2.7, z, 0.14, 0.16, 2.2); }
+        }
+      } else if (isBridge) {
+        if (w === 2) {
+          box(0x6b4528, j * 4.25, 4.3, -15, 0.14, 0.14, 30);
+          for (let i = 0; i < 3; i++) { const z = -5 - i * 10; cyl(0x5c3a23, j * 4.25, 2.4, z, 0.24, 5.2); orb(0x30b865, j * 4.25, 5.0, z, 0.7, 0.5, 0.7); }
+          for (let i = 0; i < 6; i++) { const z = -2.5 - i * 5; cyl(0x8c6239, j * 4.25, 2.45, z, 0.05, 3.7); }
+        } else {
+          const railC = w === 1 ? (j < 0 ? 0x8beeff : 0xff7c38) : trim;
+          box(railC, j * 4.25, 4.6, -15, 0.1, 0.14, 30);
+          for (let i = 0; i < 3; i++) { const z = -5 - i * 10; cyl(metal, j * 4.25, 2.55, z, 0.22, 5.3); orb(railC, j * 4.25, 5.25, z, 0.28); }
+          for (let i = 0; i < 6; i++) { const z = -2.5 - i * 5; cyl(white, j * 4.25, 2.65, z, 0.045, 3.9); }
+        }
+      } else if (isStation) {
+        if (w === 2) {
+          box(0x7d5332, j * 6.4, 0.35, -15, 4.4, 1.1, 30); box(0x52bd54, j * 4.25, 0.95, -15, 0.22, 0.14, 30);
+          for (let i = 0; i < 3; i++) { const z = -5 - i * 10; cyl(0x54351f, j * 6.6, 2.8, z, 0.3, 4.2); orb(0x229954, j * 6.6, 5.2, z, 2.5, 1.2, 4.4); orb(0xffea8a, j * 4.6, 3.8, z, 0.24); }
+        } else if (w === 1) {
+          const ice = j < 0;
+          box(ice ? 0x8be6ff : 0x4b2436, j * 6.4, 0.35, -15, 4.4, 1.1, 30); box(ice ? 0xd6fbff : 0xff6d2b, j * 4.25, 0.95, -15, 0.18, 0.1, 30);
+          for (let i = 0; i < 3; i++) {
+            const z = -5 - i * 10;
+            part('crystal', ice ? 0x7eeeff : 0xff6a28, j * 6.6, 2.6, z, 1.3, 3.8, 1.3, j * 0.15);
+            cyl(ice ? 0x4698c9 : 0x5e2c40, j * 4.9, 2.1, z, 0.22, 2.8); orb(ice ? 0xd6fbff : 0xffb838, j * 4.9, 3.65, z, 0.32);
+          }
+        } else {
+          box(light, j * 6.4, 0.35, -15, 4.4, 1.1, 30); box(trim, j * 4.25, 0.95, -15, 0.16, 0.08, 30);
+          for (let i = 0; i < 3; i++) {
+            const z = -5 - i * 10;
+            cyl(metal, j * 6.6, 2.3, z, 0.28, 3.2); orb(white, j * 6.6, 4.2, z, 2.1, 0.75, 3.2); ring(trim, j * 6.6, 4.0, z, 1.8, 0, 0, pi / 2);
+            cyl(metal, j * 4.8, 2.1, z, 0.16, 2.6); orb(trim, j * 4.8, 3.5, z, 0.26);
+          }
+        }
+      } else if (isPark) {
+        if (w === 2) {
+          box(0x2a7a47, j * 5.5, 1.0, -15, 1.8, 2.2, 30);
+          for (let i = 0; i < 5; i++) { const z = -3 - i * 6; orb(i % 2 ? 0x3fd46c : 0x97ed3b, j * 5.6, 2.25, z, 1.3, 0.95, 1.5); orb(0xff6ab8, j * 4.8, 1.8, z, 0.25); }
+        } else if (w === 1) {
+          box(j < 0 ? 0x46a6db : 0x4a2434, j * 5.6, 1.0, -15, 1.8, 2.2, 30);
+          for (let i = 0; i < 5; i++) { const z = -3 - i * 6; part('crystal', j < 0 ? 0x94f4ff : 0xff6e2e, j * 5.8, 2.3, z, 0.85, 1.3, 0.85, j * 0.15); }
+        } else {
+          box(metal, j * 5.6, 1.1, -15, 1.6, 2.4, 30); box(trim, j * 4.75, 2.32, -15, 0.16, 0.12, 30);
+          for (let i = 0; i < 5; i++) { const z = -3 - i * 6; orb(trim, j * 6.4, 2.8, z, 1.1, 0.9, 1.1); cyl(0x3a5d7c, j * 6.4, 1.5, z, 0.24, 1.5); }
+        }
+      } else {
+        const type = w === 6 ? (j === 1 ? 1 : 4) : w;
+        for (let i = 0; i < 4; i++) {
+          const z = -i * 7.5 - 4, x = j * (6.6 + R()), y = 3 + R() * 5;
+          if (type === 0) {
+            box(0xa4d6e7, j * 10, 2, z, 4, y + 8, 7.3); box(metal, j * 7.92, 2, z, 0.16, 4.3, 5.5);
+            for (let h = 1; h < 8; h += 2) box(trim, j * 7.78, h, z, 0.1, 0.09, 5.35);
+            if (i % 2 === 0) {
+              cyl(metal, x, 2.35, z, 1.34, 5.9); cyl(trim, x, 2.5, z, 1.38, 4.42);
+              for (const h of [0.25, 4.86, 5.34]) cyl(white, x, h, z, 1.54, 0.39);
+              box(0xbbffff, x - j * 1.37, 2.55, z, 0.09, 4.1, 0.24);
+            } else {
+              box(white, x, 2.5, z, 2, 8, 1.6); box(0x26579d, x - j * 1.02, 3, z, 0.12, 3.6, 1.05);
+              box(trim, x - j * 1.15, 3, z, 0.17, 2.5, 0.44); box(light, j * 4.9, 6.5, z, 3.4, 1.2, 1.6, j * 0.48);
+            }
+          } else if (type === 1) {
+            const ice = j < 0, col = ice ? 0x1362cc : 0x592e55;
+            box(ice ? 0x6cdbff : 0xff6728, j * 11, -1.25, z, 14, 0.25, 7.52);
+            for (let n = 0; n < 4; n++) {
+              const r = 0.6 + R() * 1.45;
+              part('crystal', ice ? [0x5dd9ff, 0xbbfaff, 0x60aaff][n % 3] : [col, 0x87425b, 0xde4440][n % 3], x + j * R() * 4, R() * 2 - 1, z + n - 2, r, y * (0.5 + R()), r, j * (R() - 0.5));
+              if (!ice) { box(0xffb326, x, -1, z + n, 0.35, 0.11, 2); orb(0xffcf94, x, 1 + R() * 3, z + n, 0.13); }
+            }
+            part('cone', col, j * 19, y / 2 - 2, z, 6, y + 5, 6);
+          } else if (type === 2) {
+            cyl(0x523622, j * 10, 2, z, 0.82, 14); orb(0x168055, j * 10, 7, z, 4, 2, 5);
+            cyl(0xece3af, x, y * 0.25 - 1, z, 0.53, y * 0.64 + 1);
+            orb(i % 2 ? 0xff51ae : 0x98ed3c, x, y * 0.55, z, 2.1, 1.1, 2.1); cyl(0xffea94, x, y * 0.55 - 0.36, z, 2.03, 0.16);
+            for (let a = 0; a < 6; a++) orb(white, x + 1.49 * Math.cos(a * 1.05), y * 0.55 + 0.72, z + 1.49 * Math.sin(a * 1.05), 0.24, 0.16, 0.24);
+            for (let a = 0; a < 5; a++) part('sphere', a % 2 ? 0x1fb67b : 0xaee82c, j * 5.9, 0.25 + R() * 0.7, z + a * 0.85, 0.49, 1.7, 0.45, j * (R() - 0.5) * 1.5);
+          } else if (type === 3) {
+            box(metal, j * 13, y * 0.37 + 3, z, 4, y * 2, 4, 0.04 * j);
+            for (let h = 1; h < y + 3; h += 1.5) box(i % 2 ? trim : light, j * 13, h, z, 4.1, 0.35, 4.1);
+            cyl(metal, x, 0, z, 1.55, 1);
+            for (let h = 0; h < 6; h++) ring(trim, x, 1 + h * 0.58, z, 1.05, 0, 0, 1.65);
+            cyl(white, x, 4.5, z, 1.55, 0.55); box(alt, x, 6, z, 2, 2, 2, 0.36, 0.6);
+          } else if (type === 4) {
+            cyl(0x226384, j * 11, 2, z, 3, 14); cyl(alt, j * 11, 3, z, 3.1, 6);
+            for (const h of [-0.5, 2, 6, 7]) cyl(metal, j * 11, h, z, 3.2, 0.4);
+            cyl(metal, x, 2.5, z, 1, 7); cyl(trim, x, 2.8, z, 1.07, 4.1); cyl(white, x, y * 0.25 + 1, z, 1.18, 0.6);
+            for (let a = 0; a < 8; a++) orb(a % 2 ? alt : white, x - j * 1.04, 1 + R() * 3, z + (R() - 0.5) * 1.3, 0.16);
+            if (i % 2) { box(alt, x, 6, z, 1, 5, 1); box(alt, x - j * 2.1, 8.4, z, 5, 1, 1); }
+          } else if (type === 5) {
+            box(0x858ba6, j * 16, -2, z, 25, 2, 7.51);
+            if (i % 2) {
+              orb(white, x + j * 2, 0, z, 3.5, 3.4, 3.5); cyl(trim, x + j * 2, 0.65, z, 3.5, 0.65); cyl(metal, x + j * 2, 3.22, z, 1.2, 0.41);
+            } else {
+              cyl(metal, x, 0.45, z, 0.15, 3); box(0x223f85, x, 2, z, 3, 0.23, 5.5, j * 0.5);
+              for (let k = -2; k <= 2; k++) box(0x8bd8ff, x, 2.13, z + k, 3, 0.06, 0.055, j * 0.5);
+            }
+            for (let n = 0; n < 3; n++) part('rock', 0x9893b4, j * (5 + R() * 6), -0.85, z + n, 0.65, 0.62, 0.74);
+          }
+          if (w === 6) { ring(i % 2 ? trim : alt, x, 6, z, 2.4, 0, j * 0.5); part('crystal', 0xcfbcff, j * 5, 4, z, 0.44, 0.94, 0.4, 0.4); }
+        }
+      }
+    }
+
+    if (isTunnel) {
+      if (w === 2) {
+        box(0x2b4a26, 0, 4.7, -15, 9.8, 0.8, 30);
+        for (let i = 0; i < 5; i++) { const z = -3 - i * 6; box(0x4f321f, 0, 4.28, z, 8.8, 0.36, 0.58); orb(0xffe97a, -2.2, 3.95, z, 0.18); orb(0x98ff70, 2.2, 3.95, z, 0.18); }
+      } else if (w === 1) {
+        box(0x291a30, 0, 4.7, -15, 9.8, 0.8, 30);
+        for (let i = 0; i < 5; i++) { const z = -3 - i * 6; box(0x3f2a4a, 0, 4.28, z, 8.8, 0.36, 0.6); part('cone', 0x80eeff, -2.4, 3.85, z, 0.24, 0.65, 0.24, 0, 0, pi); box(0xff6b28, 2.1, 4.08, z, 2.2, 0.14, 0.28); }
+      } else {
+        box(w === 6 ? 0x1f0a42 : 0x13244c, 0, 4.7, -15, 9.6, 0.7, 30);
+        for (let i = 0; i < 5; i++) { const z = -3 - i * 6; box(metal, 0, 4.28, z, 8.8, 0.32, 0.55); box(trim, 0, 4.08, z, 5.6, 0.12, 0.22); }
+      }
+    } else {
+      if (!isStation && !isBridge) {
+        for (const h of [-7.5, -22.5]) {
+          for (const j of [-1, 1]) {
+            if (w === 2) { orb(0xffe97d, j * 4.1, 4.05, h, 0.22); orb(0x4de076, j * 4.45, 3.7, h, 0.42, 0.28, 0.42); }
+            else if (w === 1) part('crystal', j < 0 ? 0x7eeeff : 0xff7433, j * 4.2, 3.9, h, 0.28, 0.65, 0.28, j * 0.3);
+            else if (w === 3) { ring(trim, j * 4.2, 4.0, h, 0.42, 0, j * 0.4, 0); orb(alt, j * 4.2, 4.0, h, 0.16); }
+            else if (w === 4) { cyl(metal, j * 4.15, 2.2, h, 0.16, 3.6); orb(alt, j * 4.15, 4.1, h, 0.25); }
+            else if (w === 5) { cyl(0x7c86a8, j * 4.15, 2.1, h, 0.1, 3.5); orb(trim, j * 4.15, 3.95, h, 0.2); }
+            else if (w === 6) ring(alt, j * 4.2, 4.1, h, 0.45, 0, j * 0.5, 0);
+            else { box(white, j * 4.45, 4.1, h, 0.75, 0.18, 0.45, j * 0.35); orb(trim, j * 4.0, 4.05, h, 0.16); }
+          }
+        }
+      }
+      if (!isBridge && !isStation && !isPark && (w === 0 || w === 3 || w === 4)) {
+        for (const h of [-6, -21]) {
+          for (const j of [-1, 1]) { box(white, j * 4.85, 5.8, h, 2.2, 0.65, 1.05, j * 0.78); box(trim, j * 5.3, 6.9, h, 1.6, 0.22, 0.65); }
+        }
+      }
+    }
+  });
+}
+
+function buildThing(kind, w) {
+  const [, , , trim, metal, , alt] = WORLDS[w];
+  return build(() => {
+    const deep = 0x142751, gold = 0xffd236;
+
+    function deck2F(z0, L) {
+      const cz = z0 - L / 2;
+      if (w === 2) {
+        cyl(0x5c3922, 0, 1.08, cz, 1.02, L, 0, 0, pi / 2);
+        cyl(0xd8b37c, 0, 1.08, z0 + 0.02, 0.84, 0.06, 0, 0, pi / 2);
+        ring(0x8c5c36, 0, 1.08, z0 + 0.06, 0.52); ring(0x744728, 0, 1.08, z0 + 0.06, 0.24);
+        box(0x4b2e1b, 0, 0.32, cz, 1.88, 0.64, L - 0.15);
+        box(0x4cb848, 0, 2.14, cz, 1.76, 0.22, L - 0.1);
+        for (let k = 0; k < Math.floor(L / 2); k++) {
+          const kz = z0 - 1 - k * 2;
+          box(0x9be84c, 0, 2.26, kz, 1.52, 0.05, 1.1);
+          for (const j of [-1, 1]) if (k % 2 === 0) { orb(k % 4 === 0 ? 0xff5cae : 0x98ed3c, j * 0.96, 1.25, kz, 0.22, 0.14, 0.38); box(white, j * 1.06, 1.35, kz, 0.08, 0.05, 0.08); }
+        }
+      } else if (w === 1) {
+        box(0x2f1e36, 0, 1.08, cz, 1.98, 2.08, L); box(0xbdeeff, 0, 2.14, cz, 1.88, 0.22, L - 0.12);
+        for (let k = 0; k < Math.floor(L / 2); k++) {
+          const kz = z0 - 1 - k * 2;
+          box(k % 2 ? 0x66dcff : 0xff7b33, 0, 2.26, kz, 1.62, 0.05, 1.15);
+          part('crystal', 0x6ce8ff, -0.98, 1.15, kz, 0.24, 0.55, 0.35, -0.35);
+          box(0xff5b24, 0.99, 1.05, kz, 0.08, 0.28, 1.35);
+        }
+      } else if (w === 3) {
+        box(deep, 0, 1.38, cz, 1.96, 1.4, L); box(white, 0, 2.14, cz, 1.92, 0.22, L - 0.1);
+        for (let k = 0; k < Math.floor(L / 2); k++) {
+          const kz = z0 - 1 - k * 2;
+          box(gold, 0, 2.26, kz, 1.64, 0.05, 1.1);
+          ring(0x1ce8ff, 0, 0.38, kz, 0.72, 0, 0, pi / 2);
+          for (const j of [-1, 1]) box(alt, j * 1.01, 1.35, kz, 0.06, 0.35, 1.3);
+        }
+      } else if (w === 4) {
+        cyl(0x1f7a8c, 0, 1.12, cz, 0.98, L, 0, 0, pi / 2);
+        for (let k = 0; k < Math.floor(L / 2.4); k++) { const kz = z0 - 1.2 - k * 2.4; cyl(alt, 0, 1.12, kz, 1.03, 0.28, 0, 0, pi / 2); box(deep, 0, 0.22, kz, 1.9, 0.44, 0.4); }
+        box(0x263f5c, 0, 2.14, cz, 1.82, 0.2, L - 0.12);
+        for (let k = 0; k < Math.floor(L / 2); k++) box(gold, 0, 2.26, z0 - 1 - k * 2, 1.6, 0.045, 1.05);
+      } else if (w === 5) {
+        box(0xdbe3f5, 0, 1.28, cz, 1.96, 1.52, L); box(0x26468f, 0, 2.14, cz, 1.86, 0.22, L - 0.12);
+        for (let k = 0; k < Math.floor(L / 2); k++) box(trim, 0, 2.26, z0 - 1 - k * 2, 1.64, 0.045, 1.05);
+        for (let k = 0; k < 3; k++) { const kz = z0 - 1.8 - k * (L / 3.2); for (const j of [-1, 1]) { cyl(0x2c344a, j * 0.96, 0.42, kz, 0.42, 0.26, pi / 2); cyl(gold, j * 1.08, 0.42, kz, 0.2, 0.08, pi / 2); } }
+        for (const j of [-1, 1]) box(gold, j * 1.01, 1.32, cz, 0.05, 0.32, L - 0.8);
+      } else if (w === 6) {
+        box(0x3a1478, 0, 1.35, cz, 1.96, 1.42, L); box(0x9a8cff, 0, 2.14, cz, 1.88, 0.22, L - 0.12);
+        for (let k = 0; k < Math.floor(L / 2); k++) { const kz = z0 - 1 - k * 2; box(k % 2 ? trim : alt, 0, 2.26, kz, 1.65, 0.05, 1.15); part('crystal', alt, 0, 0.35, kz, 0.32, 0.42, 0.32); }
+      } else {
+        box(deep, 0, 0.26, cz, 1.82, 0.42, L - 0.3); box(white, 0, 1.26, cz, 1.96, 1.58, L); box(0xdbf6ff, 0, 2.14, cz, 1.86, 0.22, L - 0.14);
+        for (let k = 0; k < Math.floor(L / 2); k++) box(trim, 0, 2.26, z0 - 1 - k * 2, 1.64, 0.045, 1.15);
+        for (const j of [-1, 1]) {
+          box(metal, j * 1.0, 1.28, cz, 0.06, 0.75, L - 0.8);
+          for (let k = 0; k < Math.floor(L / 2.4); k++) { const kz = z0 - 1.4 - k * 2.4; cyl(trim, j * 1.01, 1.28, kz, 0.24, 0.68); orb(0xbbffff, j * 1.05, 1.28, kz, 0.14, 0.28, 0.14); }
+        }
+      }
+    }
+
+    if (kind === 'low') {
+      if (w === 1) {
+        part('cone', 0x3d2440, 0, 0.33, 0, 1.12, 0.66, 0.96); part('cone', 0x5c3045, 0, 0.35, 0, 0.94, 0.60, 0.82);
+        for (let a = 0; a < 4; a++) box(0xff6224, Math.cos(a * 1.57) * 0.45, 0.34, Math.sin(a * 1.57) * 0.42, 0.12, 0.52, 0.12, Math.cos(a * 1.57) * -0.45, 0, Math.sin(a * 1.57) * 0.45);
+        ring(0x4a2538, 0, 0.62, 0, 0.48, 0, 0, pi / 2); cyl(0xff4d1a, 0, 0.63, 0, 0.44, 0.08); orb(0xffea52, 0, 0.69, 0, 0.34, 0.15, 0.34);
+        orb(0xff8c24, -0.34, 0.88, 0.12, 0.1); orb(0xffea6b, 0.28, 0.96, -0.08, 0.09); orb(0xff5a22, 0.05, 1.0, 0.18, 0.08);
+      } else if (w === 2) {
+        cyl(0x633c23, 0, 0.32, 0, 0.32, 2.04, pi / 2); cyl(0x8c5a37, 0, 0.32, 0, 0.24, 2.08, pi / 2);
+        orb(0x47c954, -0.45, 0.58, 0.04, 0.34, 0.15, 0.22); orb(0x8be836, 0.42, 0.57, -0.04, 0.32, 0.14, 0.2);
+        cyl(0xfff1c9, 0.05, 0.62, 0, 0.07, 0.18); orb(0xffd236, 0.05, 0.74, 0, 0.22, 0.11, 0.22);
+      } else if (w === 3) {
+        box(deep, 0, 0.14, 0, 1.95, 0.28, 0.9); for (const h of [0.32, 0.46]) ring(gold, 0, h, 0, 0.55, 0, 0, pi / 2);
+        box(0x28e8ff, 0, 0.58, 0, 1.76, 0.14, 0.76); for (const j of [-1, 1]) box(white, j * 0.2, 0.88, 0, 0.52, 0.13, 0.15, -j * 0.7);
+      } else if (w === 4) {
+        cyl(0xff7824, 0, 0.34, 0, 0.3, 2.02, pi / 2); for (const j of [-0.7, 0, 0.7]) cyl(0x168a9c, j, 0.34, 0, 0.35, 0.16, pi / 2);
+        orb(white, -0.35, 0.74, 0, 0.22, 0.16, 0.22); orb(0xdbf6ff, 0.25, 0.82, 0.06, 0.26, 0.18, 0.26); orb(white, 0.02, 0.72, -0.05, 0.18);
+      } else if (w === 5) {
+        part('cone', 0x727894, 0, 0.28, 0, 1.06, 0.56, 0.92); cyl(0x2a314a, 0, 0.54, 0, 0.54, 0.08);
+        orb(0xff9b36, 0, 0.62, 0, 0.24, 0.16, 0.24); ring(gold, 0, 0.58, 0, 0.62, 0, 0, pi / 2);
+      } else if (w === 6) {
+        box(0x2a0f5c, 0, 0.28, 0, 1.96, 0.56, 0.82); box(alt, 0, 0.44, 0, 2.04, 0.34, 0.88);
+        for (let k = -2; k <= 2; k++) part('crystal', trim, k * 0.38, 0.66, 0, 0.14, 0.24, 0.14);
+      } else {
+        box(deep, 0, 0.295, 0, 2, 0.59, 0.88); box(0xffaf17, 0, 0.38, 0, 2.08, 0.42, 0.94);
+        for (let i = -2; i <= 2; i++) box(deep, i * 0.43, 0.37, 0.48, 0.17, 0.4, 0.04, -0.36);
+        for (const j of [-1, 1]) box(white, j * 0.2, 0.98, 0, 0.62, 0.15, 0.18, -j * 0.7);
+      }
+    } else if (kind === 'high') {
+      if (w === 2) {
+        for (const j of [-1, 1]) { cyl(0x5b3822, j * 1.0, 1.18, 0, 0.18, 2.38); orb(0x2ea854, j * 0.92, 2.15, 0, 0.32, 0.36, 0.38); }
+        cyl(0x633d24, 0, 2.1, 0, 0.2, 2.1, pi / 2);
+        for (let k = -2; k <= 2; k++) {
+          const vx = k * 0.4;
+          orb(k % 2 ? 0x25b864 : 0x7ee034, vx, 2.24, 0, 0.34, 0.32, 0.36);
+          cyl(0x2fb355, vx, 1.52, 0.12, 0.07, 0.95); part('crystal', 0x8af03c, vx, 1.12, 0.14, 0.2, 0.18, 0.18);
+          if (k % 2 === 0) part('crystal', 0xff5eb0, vx, 1.36, 0.22, 0.12, 0.12, 0.12);
+        }
+        for (const j of [-1, 1]) box(white, j * 0.22, 1.88, 0.42, 0.55, 0.12, 0.12, j * 0.75);
+      } else if (w === 1) {
+        for (const j of [-1, 1]) { box(0x3a243b, j * 1.02, 1.15, 0, 0.34, 2.3, 0.52); part('crystal', 0x72e6ff, j * 1.0, 1.95, 0.1, 0.26, 0.55, 0.26); }
+        box(0x4b7fa8, 0, 2.02, 0, 2.24, 0.52, 0.66); box(0x9ef4ff, 0, 1.84, 0.18, 2.12, 0.22, 0.42);
+        for (let k = -2; k <= 2; k++) part('cone', k % 2 ? 0xc4fbff : 0x66dcff, k * 0.42, 1.36, 0.15, 0.19, 0.74, 0.19, 0, 0, pi);
+        for (const j of [-1, 1]) box(white, j * 0.22, 1.98, 0.42, 0.55, 0.12, 0.12, j * 0.75);
+      } else if (w === 3) {
+        for (const j of [-1, 1]) { cyl(metal, j * 1.04, 1.15, 0, 0.13, 2.3); orb(gold, j * 1.04, 2.25, 0, 0.2); }
+        box(deep, 0, 1.68, 0, 2.08, 1.18, 0.56); box(0x7c3bed, 0, 1.7, 0.3, 1.96, 0.98, 0.12); box(gold, 0, 1.1, 0.32, 2.04, 0.14, 0.16);
+        for (const j of [-1, 1]) box(white, j * 0.22, 1.72, 0.38, 0.62, 0.15, 0.14, j * 0.75);
+      } else if (w === 4) {
+        for (const j of [-1, 1]) { cyl(0x1f5b6e, j * 1.04, 1.18, 0, 0.16, 2.35); cyl(alt, j * 1.04, 1.5, 0, 0.22, 0.45); }
+        box(0x1b374d, 0, 1.74, 0, 2.14, 1.28, 0.7); box(alt, 0, 1.24, 0.38, 2.06, 0.32, 0.12); box(gold, 0, 1.06, 0.4, 2.1, 0.12, 0.14);
+        for (const j of [-1, 1]) box(white, j * 0.22, 1.78, 0.42, 0.62, 0.15, 0.14, j * 0.75);
+      } else if (w === 5) {
+        for (const j of [-1, 1]) { cyl(0x8c95b0, j * 1.04, 1.15, 0, 0.12, 2.3); orb(trim, j * 1.04, 2.32, 0, 0.16); }
+        box(0x1c3875, 0, 1.72, 0, 2.12, 1.22, 0.5); for (let k = -2; k <= 2; k++) box(0x78d8ff, k * 0.42, 1.72, 0.28, 0.06, 1.1, 0.06);
+        box(trim, 0, 1.08, 0.28, 2.1, 0.14, 0.14); for (const j of [-1, 1]) box(white, j * 0.22, 1.74, 0.34, 0.62, 0.15, 0.14, j * 0.75);
+      } else {
+        for (const j of [-1, 1]) { box(deep, j, 0.94, 0, 0.12, 1.9, 0.42); box(w === 6 ? alt : 0x00ffcf, j, 0.8, 0.23, 0.08, 1.6, 0.08); }
+        box(deep, 0, 1.69, 0, 2.13, 1.43, 0.72); box(w === 6 ? 0x9c27e8 : 0x843bed, 0, 1.71, 0.38, 2.02, 1.24, 0.12); box(w === 6 ? trim : 0xe394ff, 0, 1.03, 0.4, 2.1, 0.11, 0.16);
+        for (const j of [-1, 1]) box(white, j * 0.22, 1.72, 0.48, 0.7, 0.17, 0.16, j * 0.75);
+      }
+    } else if (kind === 'wall') {
+      if (w === 2) {
+        for (const j of [-1, 1]) { cyl(0x5c3821, j * 0.88, 0.92, 0, 0.17, 1.84); orb(0x289950, j * 0.88, 1.82, 0, 0.28, 0.22, 0.28); }
+        box(0x5c3821, 0, 0.24, 0, 1.76, 0.48, 0.48); box(0x3a2416, 0, 1.68, 0, 1.86, 0.18, 0.32);
+        for (const i of [-1, 1]) box(0xff6b57, 0, 1.02, 0.18, 1.46, 0.16, 0.1, i * 0.72);
+        orb(0xff52a8, -0.86, 1.94, 0.12, 0.14, 0.11, 0.14); orb(0xff52a8, 0.86, 1.94, 0.12, 0.14, 0.11, 0.14);
+      } else if (w === 1) {
+        for (const j of [-1, 1]) { box(0x3f2448, j * 0.88, 0.9, 0, 0.26, 1.8, 0.52); part('crystal', j < 0 ? 0x66dcff : 0xff6a28, j * 0.88, 1.92, 0, 0.2, 0.34, 0.2, j * 0.15); }
+        box(0x3f2448, 0, 0.24, 0, 1.82, 0.48, 0.58); box(0xff7830, 0, 0.52, 0, 1.88, 0.09, 0.62); box(0x21132b, 0, 1.72, 0, 1.86, 0.16, 0.36);
+        for (const i of [-1, 1]) box(0xff7d33, 0, 1.08, 0.18, 1.52, 0.17, 0.1, i * 0.72);
+      } else {
+        for (const j of [-1, 1]) { box(deep, j * 0.88, 0.9, 0, 0.24, 1.8, 0.48); box(white, j * 0.88, 0.92, 0.26, 0.08, 1.48, 0.07); orb(w === 6 ? trim : alt, j * 0.88, 1.84, 0, 0.16); }
+        box(deep, 0, 0.25, 0, 1.84, 0.5, 0.56); box(alt, 0, 0.52, 0, 1.9, 0.1, 0.6); box(deep, 0, 1.72, 0, 1.86, 0.14, 0.32);
+        for (const i of [-1, 1]) box(0xff7157, 0, 1.08, 0.16, 1.5, 0.16, 0.09, i * 0.72);
+        if (w === 6) part('crystal', trim, 0, 1.86, 0, 0.22, 0.32, 0.22);
+      }
+    } else if (kind === 'train') {
+      deck2F(0, 12);
+    } else if (kind === 'ramp') {
+      const rLen = 4.5, ang = Math.atan2(TRAIN_H, rLen), hyp = Math.hypot(rLen, TRAIN_H);
+      const slopeBase = w === 2 ? 0x5c3822 : w === 1 ? 0x36223d : deep;
+      const slopeTop = w === 2 ? 0x6cd948 : w === 1 ? 0xff7b33 : gold;
+      const stepCol = w === 2 ? 0xdff76b : w === 1 ? 0x84eeff : trim;
+      box(slopeBase, 0, 1.02, -2.25, 1.94, 0.24, hyp, 0, 0, ang);
+      box(slopeTop, 0, 1.16, -2.25, 1.76, 0.08, hyp - 0.1, 0, 0, ang);
+      for (let k = 0; k < 4; k++) {
+        const f = (k + 0.5) / 4, z = -f * rLen, h = f * TRAIN_H;
+        box(stepCol, 0, h + 0.08, z, 1.54, 0.07, 0.35, 0, 0, ang);
+        box(w === 2 ? 0x4a2d1b : metal, 0, h * 0.48, z, 1.8, h * 0.92, 0.45);
+        for (const j of [-1, 1]) box(w === 2 ? 0x885734 : white, j * 0.92, h + 0.16, z, 0.12, 0.22, 0.95, 0, 0, ang);
+      }
+      deck2F(-4.5, 9.5);
+    } else if (kind === 'mtrain') {
+      if (w === 2) {
+        for (let idx = 0; idx < 3; idx++) {
+          const bz = -1.9 - idx * 3.9, sc = idx === 0 ? 1 : 0.94;
+          orb(0x6e4028, 0, 1.24, bz, 0.92 * sc, 0.82 * sc, 1.38 * sc);
+          orb(0x522d1a, 0, 1.68, bz, 0.74 * sc, 0.46 * sc, 1.22 * sc);
+          for (let k = -2; k <= 2; k++) part('cone', 0x361d11, 0, 2.08, bz + k * 0.38, 0.15, 0.30, 0.18);
+          orb(0x7c4a2e, 0, 1.15, bz + 1.15 * sc, 0.68 * sc, 0.64 * sc, 0.66 * sc);
+          cyl(0xf296a8, 0, 0.98, bz + 1.72 * sc, 0.32 * sc, 0.22 * sc, 0, 0, pi / 2);
+          for (const j of [-1, 1]) box(0x3a1c24, j * 0.11, 1.0, bz + 1.84 * sc, 0.09, 0.1, 0.06);
+          for (const j of [-1, 1]) {
+            part('cone', 0xfff9e6, j * 0.42, 0.92, bz + 1.75 * sc, 0.13, 0.56, 0.13, -j * 0.28, 0, 0.62);
+            box(0xffe64d, j * 0.3, 1.36, bz + 1.64 * sc, 0.22, 0.18, 0.14);
+            box(0x1a1014, j * 0.3, 1.36, bz + 1.72 * sc, 0.1, 0.1, 0.06);
+            part('cone', 0x59311d, j * 0.48, 1.72, bz + 1.05 * sc, 0.18, 0.34, 0.14, -j * 0.3);
+            for (const lf of [-0.65, 0.65]) {
+              cyl(0x522e1c, j * 0.48, 0.38, bz + lf * sc, 0.17, 0.74, 0, 0, lf > 0 ? -0.28 : 0.28);
+              box(0x24150e, j * 0.48, 0.07, bz + (lf + (lf > 0 ? 0.1 : -0.1)) * sc, 0.24, 0.14, 0.28);
+            }
+          }
+          cyl(0x4a2919, 0, 1.25, bz - 1.36 * sc, 0.06, 0.34, 0, 0, -0.6);
+          if (idx === 0) {
+            for (const j of [-1, 1]) {
+              orb(0xe8d7a8, j * 0.62, 0.16, -0.55, 0.16, 0.12, 0.16);
+              orb(0xdcc692, j * 0.74, 0.24, -0.82, 0.11, 0.09, 0.11);
+              box(0xffe578, j * 0.32, 0.03, 1.1, 0.56, 0.03, 0.16, 0, j * 0.55, 0);
+            }
+          }
+        }
+      } else if (w === 1) {
+        const L = 12;
+        box(0x28182e, 0, 0.3, -L / 2, 1.9, 0.5, L - 0.4); box(0x5c263b, 0, 1.26, -L / 2, 1.98, 1.56, L - 0.6); box(0x3b2242, 0, 2.14, -L / 2, 1.84, 0.22, L - 0.8);
+        for (let k = 0; k < 5; k++) { const kz = -1.4 - k * 2.1; box(0xff7729, 0, 2.26, kz, 1.6, 0.05, 1.05); for (const j of [-1, 1]) box(0xff5b24, j * 1.01, 1.2, kz, 0.06, 0.45, 1.2); }
+        part('cone', 0xffb830, 0, 1.08, 0.35, 0.72, 1.28, 0.72, 0, 0, pi / 2); ring(0xff5224, 0, 1.08, 0.02, 0.64);
+        for (const j of [-1, 1]) { orb(0xfff580, j * 0.74, 1.55, 0.08, 0.18); box(0xffcc52, j * 0.55, 0.03, 1.7, 0.48, 0.03, 2.6); }
+      } else if (w === 3) {
+        const L = 12;
+        box(0x1f3e7a, 0, 1.32, -L / 2, 1.96, 1.46, L); box(white, 0, 2.14, -L / 2, 1.86, 0.22, L - 0.2);
+        for (let k = 0; k < 6; k++) { const kz = -1 - k * 2; box(gold, 0, 2.26, kz, 1.62, 0.05, 1.1); ring(0x29f2ff, 0, 0.38, kz, 0.74, 0, 0, pi / 2); }
+        box(0x7af5ff, 0, 1.42, 0.08, 1.56, 0.54, 0.08);
+        for (const j of [-1, 1]) { orb(0xfff78a, j * 0.64, 0.95, 0.12, 0.2); box(0xfff18a, j * 0.54, 0.03, 1.65, 0.46, 0.03, 2.6); }
+      } else if (w === 4) {
+        const L = 12;
+        cyl(0xff6b24, 0, 1.14, -L / 2, 0.98, L, 0, 0, pi / 2); box(0x1b3c52, 0, 2.14, -L / 2, 1.84, 0.22, L - 0.2);
+        for (let k = 0; k < 5; k++) { const kz = -1.2 - k * 2.2; box(gold, 0, 2.26, kz, 1.58, 0.05, 1.05); cyl(0x22d9cf, 0, 1.14, kz, 1.02, 0.22, 0, 0, pi / 2); }
+        cyl(deep, 0, 1.14, 0.08, 0.76, 0.22, 0, 0, pi / 2); ring(gold, 0, 1.14, 0.18, 0.62);
+        for (const j of [-1, 1]) { orb(0xfff67a, j * 0.62, 0.84, 0.16, 0.18); box(0xfff18a, j * 0.54, 0.03, 1.65, 0.48, 0.03, 2.6); }
+      } else if (w === 5) {
+        const L = 12;
+        box(0xffb830, 0, 1.22, -L / 2, 1.94, 1.4, L - 0.3); box(white, 0, 2.12, -L / 2, 1.86, 0.24, L - 0.4);
+        for (let k = 0; k < 5; k++) box(0x2ec8ff, 0, 2.26, -1.2 - k * 2.1, 1.6, 0.045, 1.1);
+        for (let k = 0; k < 3; k++) { const kz = -1.8 - k * 3.8; for (const j of [-1, 1]) { cyl(0x252c40, j * 0.96, 0.44, kz, 0.44, 0.28, pi / 2); cyl(0x98a6c9, j * 1.08, 0.44, kz, 0.2, 0.08, pi / 2); } }
+        box(deep, 0, 1.45, 0.06, 1.52, 0.56, 0.08); box(0x9ef6ff, 0, 1.46, 0.1, 1.36, 0.42, 0.06);
+        for (const j of [-1, 1]) { orb(0xfff899, j * 0.62, 0.85, 0.12, 0.2); box(0xfff49a, j * 0.54, 0.03, 1.7, 0.48, 0.03, 2.8); }
+      } else {
+        const L = 12, body = w === 6 ? 0xd636ff : 0xff7538, acc = w === 6 ? 0x36faff : gold;
+        box(body, 0, 1.28, -L / 2, 1.96, 1.52, L); box(white, 0, 2.14, -L / 2, 1.86, 0.22, L - 0.2);
+        for (let k = 0; k < 6; k++) { const kz = -1 - k * 2; box(acc, 0, 2.26, kz, 1.64, 0.045, 1.15); ring(w === 6 ? 0x36faff : 0x29ecff, 0, 0.28, kz, 0.7, 0, 0, pi / 2); }
+        box(deep, 0, 1.44, 0.06, 1.6, 0.64, 0.08); box(0x9ff6ff, 0, 1.46, 0.1, 1.42, 0.48, 0.05);
+        for (const j of [-1, 1]) { orb(0xfff67a, j * 0.64, 0.82, 0.12, 0.2); part('cone', 0xfff49a, j * 0.64, 0.8, 0.45, 0.18, 0.52, 0.18, 0, 0, -pi / 2); box(0xfff18a, j * 0.56, 0.03, 1.65, 0.48, 0.03, 2.7); }
+      }
+    } else if (kind === 'pillar') {
+      if (w === 2) {
+        cyl(0x5c3922, 0, 1.45, 0, 0.2, 2.9); orb(0x28b85e, 0, 2.95, 0, 0.62, 0.46, 0.62); orb(0x8ff038, 0.22, 2.78, 0.15, 0.28);
+      } else if (w === 1) {
+        part('cone', 0x3d2240, 0, 1.4, 0, 0.36, 2.8, 0.36); part('crystal', 0x76eeff, 0, 2.85, 0, 0.28, 0.55, 0.28);
+      } else if (w === 5) {
+        cyl(0x7c86a8, 0, 1.5, 0, 0.13, 3.0); part('cone', white, 0, 2.85, 0.12, 0.46, 0.22, 0.46, 0, 0, 1.2); orb(trim, 0, 3.15, 0, 0.14);
+      } else if (w === 6) {
+        part('crystal', 0xb266ff, 0, 1.6, 0, 0.32, 1.5, 0.32); ring(trim, 0, 2.6, 0, 0.38, 0, 0, pi / 2);
+      } else {
+        cyl(deep, 0, 0.22, 0, 0.32, 0.44); cyl(w === 4 ? alt : metal, 0, 1.65, 0, 0.15, 2.9);
+        for (const h of [0.7, 1.4, 2.1]) ring(trim, 0, h, 0, 0.25, 0, 0, pi / 2);
+        box(deep, 0, 2.95, 0, 0.44, 0.5, 0.32); orb(0xff5b67, 0, 3.04, 0.16, 0.13); orb(0x38ffbc, 0, 2.82, 0.16, 0.11);
+      }
+    } else if (kind === 'divider') {
+      const L = 8;
+      if (w === 2) {
+        box(0x3b5e28, 0, 0.26, -L / 2, 0.28, 0.52, L);
+        for (let k = 0; k < 7; k++) { const kz = -0.6 - k * 1.12; orb(k % 2 ? 0x26b55c : 0x7de034, 0, 0.68, kz, 0.32, 0.38, 0.62); if (k % 2 === 0) orb(0xff5cb4, 0, 0.92, kz, 0.12); }
+      } else if (w === 1) {
+        box(0x331d36, 0, 0.35, -L / 2, 0.26, 0.7, L);
+        for (let k = 0; k < 6; k++) part('crystal', k % 2 ? 0x6ce8ff : 0xff6a28, 0, 0.84, -0.7 - k * 1.3, 0.2, 0.38, 0.36);
+      } else {
+        box(deep, 0, 0.18, -L / 2, 0.24, 0.36, L); box(metal, 0, 0.62, -L / 2, 0.18, 0.68, L); box(trim, 0, 1.02, -L / 2, 0.26, 0.12, L);
+        for (let k = 0; k < 5; k++) box(white, 0, 0.58, -0.4 - k * 1.8, 0.28, 1.02, 0.18);
+      }
+    } else if (kind === 'arch') {
+      if (w === 2) {
+        for (const j of [-1, 1]) cyl(0x472c1a, j * 0.96, 1.26, 0, 0.24, 2.52);
+        box(0x472c1a, 0, 0.28, 0, 2.14, 0.56, 0.6); box(0x472c1a, 0, 2.36, 0, 2.22, 0.36, 0.6);
+        for (let k = 0; k < 5; k++) orb(k % 2 ? 0x2ca855 : 0x8be836, (k - 2) * 0.46, 2.52 - 0.12 * (k % 2), 0.2, 0.28, 0.24, 0.24);
+        for (const i of [-1, 1]) box(0xff6b57, 0, 1.32, 0.24, 1.68, 0.2, 0.09, i * 0.72);
+      } else if (w === 1) {
+        for (const j of [-1, 1]) { box(0x2a182e, j * 0.96, 1.26, 0, 0.34, 2.52, 0.64); part('crystal', j < 0 ? 0x6ae8ff : 0xff6a28, j * 0.88, 2.52, 0.1, 0.26, 0.46, 0.26); }
+        box(0x2a182e, 0, 0.28, 0, 2.16, 0.56, 0.66); box(0x2a182e, 0, 2.36, 0, 2.22, 0.3, 0.64);
+        for (const i of [-1, 1]) box(0xff6d2e, 0, 1.32, 0.24, 1.72, 0.22, 0.09, i * 0.72);
+      } else {
+        for (const j of [-1, 1]) { box(deep, j * 0.96, 1.26, 0, 0.3, 2.52, 0.62); box(metal, j * 0.96, 1.26, 0.08, 0.18, 2.3, 0.64); }
+        box(deep, 0, 0.26, 0, 2.18, 0.52, 0.64); box(gold, 0, 0.52, 0.22, 2.14, 0.14, 0.18); box(deep, 0, 2.38, 0, 2.24, 0.28, 0.62); box(trim, 0, 2.5, 0.24, 2.24, 0.14, 0.16);
+        for (const i of [-1, 1]) box(0xff6b57, 0, 1.34, 0.24, 1.74, 0.22, 0.09, i * 0.72);
+      }
+    } else if (kind === 'jetpack') {
+      for (const j of [-1, 1]) { cyl(white, j * 0.26, 0, 0, 0.17, 0.74); cyl(0x00e5ff, j * 0.26, 0.04, 0, 0.19, 0.28); part('cone', 0xffa629, j * 0.26, -0.52, 0, 0.15, 0.36, 0.15); }
+      box(deep, 0, 0.05, 0, 0.38, 0.5, 0.26); ring(0x4bf8ff, 0, 0, 0, 0.68, 0, 0, pi / 2);
+    } else if (kind === 'pogo') {
+      cyl(0xffdf42, 0, 0, 0, 0.09, 1.15); box(0x2cf59b, 0, 0.56, 0, 0.66, 0.12, 0.14);
+      for (let k = 0; k < 4; k++) ring(0x54ffaa, 0, -0.12 - k * 0.12, 0, 0.21, 0, 0, pi / 2);
+      orb(0xffe966, 0, -0.62, 0, 0.2);
+    } else if (kind === 'gate') {
+      for (const j of [-1, 1]) {
+        box(deep, j * 1.06, 1.57, 0, 0.18, 3.14, 0.31);
+        box(trim, j * 1.06, 1.57, 0.18, 0.102, 3.14, 0.1);
+        box(trim, j * 0.82, 3.35, 0, 0.78, 0.18, 0.26, -j * 0.75);
+      }
+      box(trim, 0, 3.59, 0, 1.3, 0.18, 0.28); box(trim, 0, 0.06, 0, 1.96, 0.09, 0.65);
+    }
+  });
+}
+
+// ============================================================================
+// 6. SCENE INITIALIZATION, FX POOLS & RENDER LOOP
+// ============================================================================
+function initScene() {
+  const canvas = $('view');
+  renderer = new T.WebGLRenderer({ canvas, antialias: !IS_MOBILE, alpha: false, powerPreference: 'high-performance' });
+  scene = new T.Scene();
+  camera = new T.PerspectiveCamera(56, 1, 0.1, 225);
+  resize();
+
+  scene.fog = new T.Fog(0xc8eaff, 13, 54);
+  hemiLight = new T.HemisphereLight(0xfffaff, 0xd6eaff, 1.55); scene.add(hemiLight);
+  sunLight = new T.DirectionalLight(0xffefd7, 1.65); sunLight.position.set(-4, 8, 5); scene.add(sunLight);
+  rimLight = new T.DirectionalLight(0xafedff, 1.08); rimLight.position.set(3, 4, -6); scene.add(rimLight);
+
+  // Mobile-optimized geometry subdivisions (~45% fewer triangles on mobile with same crisp low-poly style)
+  const base = {
+    box: new T.BoxGeometry(),
+    cyl: new T.CylinderGeometry(1, 1, 1, IS_MOBILE ? 8 : 12),
+    sphere: new T.SphereGeometry(1, IS_MOBILE ? 8 : 12, IS_MOBILE ? 6 : 8),
+    ring: new T.TorusGeometry(1, 0.113, IS_MOBILE ? 5 : 6, IS_MOBILE ? 12 : 20),
+    crystal: new T.OctahedronGeometry(1),
+    rock: new T.DodecahedronGeometry(1),
+    cone: new T.CylinderGeometry(0.32, 1, 1, IS_MOBILE ? 6 : 7)
+  };
+  for (const [k, v] of Object.entries(base)) pool[k] = v.index ? v.toNonIndexed() : v;
+
+  curveMat = new T.MeshLambertMaterial({ vertexColors: true });
+  curveMat.onBeforeCompile = s => {
+    s.uniforms.uCurveX = curveU.uX;
+    s.uniforms.uCurveY = curveU.uY;
+    s.vertexShader = 'uniform float uCurveX;uniform float uCurveY;\n' + s.vertexShader.replace(
+      '#include <project_vertex>',
+      '#include <project_vertex>\nfloat bend=smoothstep(16.,68.,-mvPosition.z);float b2=bend*bend;mvPosition.x+=uCurveX*b2;mvPosition.y+=uCurveY*b2;gl_Position=projectionMatrix*mvPosition;'
+    );
+  };
+
+  sky = new T.Mesh(
+    new T.SphereGeometry(170, IS_MOBILE ? 16 : 32, IS_MOBILE ? 10 : 18),
+    new T.ShaderMaterial({
+      side: T.BackSide, depthWrite: false,
+      uniforms: { a: { value: new T.Color() }, b: { value: new T.Color() } },
+      vertexShader: 'varying vec3 pos;void main(){pos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: 'varying vec3 pos;uniform vec3 a,b;void main(){vec3 n=normalize(pos);gl_FragColor=vec4(mix(b,a,smoothstep(-.06,.38,n.y)),1.);\n#include <colorspace_fragment>\n}'
+    })
+  );
+  sky.renderOrder = -10;
+  scene.add(sky);
+
+  const starPositions = [], rs = rand(55), nStars = IS_MOBILE ? 450 : 1400;
+  for (let i = 0; i < nStars; i++) starPositions.push((rs() - 0.5) * 220, rs() * 72, -90);
+  const sg = new T.BufferGeometry();
+  sg.setAttribute('position', new T.Float32BufferAttribute(starPositions, 3));
+  starObj = new T.Points(sg, new T.PointsMaterial({ color: white, size: 0.36, fog: false }));
+  scene.add(starObj);
+
+  earth = new T.Mesh(new T.SphereGeometry(1, IS_MOBILE ? 16 : 30, IS_MOBILE ? 12 : 20), new T.MeshBasicMaterial({ color: 0x8cf4ff, fog: false }));
+  earth.position.set(-16, 16, -70); earth.scale.setScalar(7); scene.add(earth);
+
+  const gemGeo = build(() => {
+    part('crystal', 0x007acf, 0, 0, 0, 0.29, 0.46, 0.29);
+    part('crystal', 0x10eeff, 0, 0.075, 0, 0.3, 0.36, 0.3);
+    part('crystal', 0xeeffff, 0.068, 0.14, 0.07, 0.19, 0.265, 0.19);
+  });
+  gemObj = new T.InstancedMesh(gemGeo, curveMat, 140);
+  gemObj.frustumCulled = false;
+  scene.add(gemObj);
+
+  const scCanvas = document.createElement('canvas');
+  scCanvas.width = scCanvas.height = 128;
+  const ctx = scCanvas.getContext('2d');
+  const g1 = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g1.addColorStop(0, '#102c60a8'); g1.addColorStop(0.6, '#13264a55'); g1.addColorStop(1, '#392e5000');
+  ctx.fillStyle = g1; ctx.fillRect(0, 0, 128, 128);
+  shadow = new T.Mesh(new T.PlaneGeometry(2.45, 1.68), new T.MeshBasicMaterial({ map: new T.CanvasTexture(scCanvas), transparent: true, depthWrite: false }));
+  shadow.rotation.x = -pi / 2; scene.add(shadow);
+
+  shield = new T.Mesh(new T.SphereGeometry(1.2, IS_MOBILE ? 10 : 16, IS_MOBILE ? 8 : 12), new T.MeshBasicMaterial({ color: 0x23eeff, transparent: true, opacity: 0.24, depthWrite: false }));
+  scene.add(shield);
+
+  jetMesh = new T.Group();
+  const jMat = new T.MeshLambertMaterial({ vertexColors: true });
+  jetMesh.add(new T.Mesh(build(() => {
+    for (const j of [-1, 1]) { cyl(white, j * 0.24, 0, 0, 0.14, 0.62); cyl(0x16e9ff, j * 0.24, 0.04, 0, 0.16, 0.2); }
+    box(0x142751, 0, 0.05, 0.04, 0.32, 0.42, 0.2);
+  }), jMat));
+  const fGeo = new T.ConeGeometry(0.14, 0.75, 6), fMat = new T.MeshBasicMaterial({ color: 0x4bf8ff, transparent: true, opacity: 0.85 });
+  for (const j of [-1, 1]) {
+    const fl = new T.Mesh(fGeo, fMat); fl.rotation.x = pi; fl.position.set(j * 0.24, -0.56, 0);
+    jetMesh.add(fl); jetFlames.push(fl);
+  }
+  jetMesh.visible = false; scene.add(jetMesh);
+
+  chaser = new T.Group();
+  chaser.add(new T.Mesh(build(() => {
+    orb(0x1e3366, 0, 0, 0, 0.52, 0.42, 0.52);
+    ring(0xffb830, 0, 0, 0, 0.72, 0, 0, pi / 2);
+    cyl(0x0c1a3d, 0, 0.44, 0, 0.18, 0.14);
+    for (const j of [-1, 1]) orb(0x6ef7ff, j * 0.68, 0, 0, 0.11);
+  }), jMat));
+  chaserEye = new T.Mesh(new T.SphereGeometry(0.22, 8, 6), new T.MeshBasicMaterial({ color: 0xff4c5b }));
+  chaserEye.position.set(0, 0.02, -0.42); chaser.add(chaserEye); chaser.visible = false; scene.add(chaser);
+
+  const gateGeo = buildThing('gate', 0);
+  for (let i = 0; i < 3; i++) {
+    const group = new T.Group(), color = [0xff697a, 0x27e9ff, 0xffcf34][i];
+    const m = new T.Mesh(gateGeo, curveMat);
+    const card = new T.Mesh(new T.PlaneGeometry(1.98, 3.35), new T.MeshBasicMaterial({ color, transparent: true, opacity: 0.46, depthWrite: false, side: T.DoubleSide }));
+    card.position.y = 1.72; group.add(m, card); group.position.x = lane(i - 1);
+    const can = document.createElement('canvas'); can.width = can.height = 128;
+    const cx = can.getContext('2d'); cx.fillStyle = '#101d4e'; cx.beginPath(); cx.arc(64, 64, 59, 0, 2 * pi); cx.fill();
+    cx.font = '700 74px "GalmuriMono9",Arial'; cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.fillText(String(i + 1), 64, 93);
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(can), fog: false }));
+    sp.position.set(0, 2.55, 0.3); sp.scale.set(1.02, 1.02, 1); group.add(sp);
+    scene.add(group); doors.push(group);
+  }
+
+  // Zero-allocation spark & sparkle FX pools
+  const pGeo = new T.OctahedronGeometry(0.095);
+  sparkMats = [0xffe667, 0x6ef7ff, 0xffffff, 0x6bffb8].map(c => new T.MeshBasicMaterial({ color: c, fog: false }));
+  const nSparks = IS_MOBILE ? 36 : 72;
+  for (let i = 0; i < nSparks; i++) {
+    const obj = new T.Mesh(pGeo, sparkMats[i % sparkMats.length]);
+    obj.visible = false;
+    obj.userData = { t: 0, vx: 0, vy: 0, vz: 0 };
+    scene.add(obj); sparks.push(obj);
+  }
+
+  const spRingGeo = new T.TorusGeometry(0.42, 0.055, IS_MOBILE ? 5 : 6, IS_MOBILE ? 12 : 20);
+  const spRayGeo = new T.OctahedronGeometry(0.58);
+  const nSparkles = IS_MOBILE ? 12 : 24;
+  for (let i = 0; i < nSparkles; i++) {
+    const g = new T.Group(), mat = new T.MeshBasicMaterial({ color: 0x6ef7ff, transparent: true, opacity: 1, depthWrite: false, fog: false });
+    const rMesh = new T.Mesh(spRingGeo, mat);
+    const ray1 = new T.Mesh(spRayGeo, mat); ray1.scale.set(0.12, 1, 0.12);
+    const ray2 = new T.Mesh(spRayGeo, mat); ray2.scale.set(1, 0.12, 0.12);
+    const ray3 = new T.Mesh(spRayGeo, mat); ray3.scale.set(0.12, 0.12, 1);
+    g.add(rMesh, ray1, ray2, ray3);
+    g.visible = false;
+    g.userData = { mat, t: 0, dur: 0.36, s0: 0.25, s1: 1.45, rot: 6 };
+    scene.add(g); sparkles.push(g);
+  }
+
+  portal = new T.Group();
+  for (let i = 0; i < 3; i++) {
+    const m = new T.Mesh(new T.TorusGeometry(5 + i * 0.32, i === 0 ? 0.23 : 0.09, IS_MOBILE ? 6 : 8, IS_MOBILE ? 24 : 40), new T.MeshBasicMaterial({ color: [0x76ffff, 0xfdfce0, 0x5864ff][i] }));
+    portal.add(m);
+  }
+  portal.position.y = 1.4; scene.add(portal);
+}
+
+function burst(x, y, z, n = 8, pal = null) {
+  const cap = low ? Math.ceil(n * 0.5) : IS_MOBILE ? Math.ceil(n * 0.65) : n;
+  let spawned = 0;
+  for (let i = 0; i < sparks.length && spawned < cap; i++) {
+    const a = sparks[i];
+    if (a.visible) continue;
+    a.visible = true;
+    a.position.set(x, y, z);
+    if (pal) a.material = sparkMats[pal[spawned % pal.length]];
+    const ang = Math.random() * pi * 2, spd = 1.8 + Math.random() * 3.8;
+    const u = a.userData;
+    u.t = 0.42 + Math.random() * 0.14;
+    u.vx = Math.cos(ang) * spd;
+    u.vy = 1.2 + Math.random() * 3.4;
+    u.vz = Math.sin(ang) * spd * 0.6 - 1.0;
+    spawned++;
+  }
+}
+
+function sparkleFx(x, y, z, col = 0x6ef7ff, big = false) {
+  const cnt = big ? 2 : 1;
+  let spawned = 0;
+  for (let i = 0; i < sparkles.length && spawned < cnt; i++) {
+    const s = sparkles[i];
+    if (s.visible) continue;
+    s.visible = true;
+    s.position.set(x, y, z);
+    s.rotation.set(spawned * 0.55, spawned * 0.7, Math.random() * pi);
+    const u = s.userData;
+    u.mat.color.setHex(spawned ? 0xffffff : col);
+    u.mat.opacity = 1;
+    u.dur = big ? (0.52 + spawned * 0.1) : 0.34;
+    u.t = u.dur;
+    u.s0 = big ? 0.35 : 0.22;
+    u.s1 = big ? (2.7 + spawned * 0.55) : 1.38;
+    u.rot = big ? (spawned ? -7 : 8) : 9;
+    s.scale.setScalar(u.s0);
+    spawned++;
+  }
+  burst(x, y, z, big ? 20 : 6, big ? (col === 0x6bff9b ? [3, 0, 2] : [1, 2, 0]) : [1, 2, 0]);
+}
+
+function ensureWorld(w) {
+  if (themeGeo[w]) return themeGeo[w];
+  const b = { env: {}, obs: {}, pick: {} };
+  for (const e of ENV_TYPES) b.env[e] = buildTile(w, e);
+  for (const k of OBS_KINDS) b.obs[k] = buildThing(k, w);
+  for (const k of ['jetpack', 'pogo']) b.pick[k] = buildThing(k, w);
+  return (themeGeo[w] = b);
+}
+
+function showWorldBanner(w) {
+  const el = $('worldBanner');
+  const col = '#' + WORLDS[w][3].toString(16).padStart(6, '0');
+  el.style.borderColor = col;
+  el.style.boxShadow = `0 10px 30px #0008,0 0 28px ${col}88`;
+  el.firstChild.textContent = w === 6 ? 'EXTRA DIMENSION' : `STAGE ${w + 1} / 6`;
+  el.lastChild.textContent = WORLDS[w][0];
+  el.classList.add('on');
+  bannerTime = 2.1;
+}
+
+function clearTransition() {
+  worldTrans = 0;
+  bannerTime = 0;
+  warpActive = false;
+  $('warp').style.opacity = '0';
+  $('worldBanner').classList.remove('on');
+}
+
+function useWorld(w) {
+  if (worldID === w) return;
+  const prevW = worldID;
+  worldID = w;
+  if (roadGroup) {
+    scene.remove(roadGroup);
+    roadGroup.traverse(o => { if (o.isInstancedMesh) o.dispose(); });
+  }
+  const b = ensureWorld(w);
+  roadGroup = new T.Group();
+  scene.add(roadGroup);
+  envMeshes = {};
+  for (const e of ENV_TYPES) {
+    const m = new T.InstancedMesh(b.env[e], curveMat, 6);
+    m.frustumCulled = false; roadGroup.add(m); envMeshes[e] = m;
+  }
+  obstacles = {};
+  for (const k of OBS_KINDS) {
+    const o = new T.InstancedMesh(b.obs[k], curveMat, OBS_CAP[k]);
+    o.frustumCulled = false; roadGroup.add(o); obstacles[k] = o;
+  }
+  pickups = {};
+  for (const k of ['jetpack', 'pogo']) {
+    const o = new T.InstancedMesh(b.pick[k], curveMat, 6);
+    o.frustumCulled = false; roadGroup.add(o); pickups[k] = o;
+  }
+  starObj.visible = w >= 5;
+  earth.visible = w === 5;
+  txt('place', WORLDS[w][0]);
+  if (prevW >= 0 && mode === 'running') {
+    worldTrans = 1;
+    warpColor = '#' + WORLDS[w][3].toString(16).padStart(6, '0');
+    burst(0, 1.9, -1.4, 22);
+    chime([392, 523, 659, 884]);
+    showWorldBanner(w);
+  }
+}
+
+// ============================================================================
+// 7. RANDOMIZED ENVIRONMENT & COURSE GENERATOR (~1.6x, 0 TRIPLE BLOCKS, 2F->2F)
+// ============================================================================
+const ENV_POOL = ['city', 'city', 'city', 'station', 'station', 'bridge', 'bridge', 'park', 'tunnel', 'tunnel'];
+let envCache = new Map();
+let envCacheSeed = -1;
+
+function resetEnvCache(sd) {
+  if (envCacheSeed !== sd) {
+    envCache.clear();
+    envCacheSeed = sd;
+  }
+}
+
+function rawEnvPick(seg, sd) {
+  let h = Math.imul(seg ^ 0x9e3779b1, 2246822519) ^ Math.imul(sd ^ 0x85ebca6b, 3266489917);
+  h = Math.imul(h ^ (h >>> 15), 2246822519);
+  h = (h ^ (h >>> 13)) >>> 0;
+  return ENV_POOL[h % ENV_POOL.length];
+}
+
+function envAt(seg, sd = courseSeed) {
+  if (seg < 0) return 'city';
+  resetEnvCache(sd);
+  const cached = envCache.get(seg);
+  if (cached) return cached;
+
+  const s = seg * 30, e = s + 30;
+  let type;
+  if (s < 180 || (s < TOTAL_DIST && e > TOTAL_DIST - 80)) {
+    type = s < 90 ? 'city' : 'station';
+  } else {
+    type = rawEnvPick(seg, sd);
+    // Avoid back-to-back consecutive tunnels to keep sightlines & 2F roof hops brisk
+    if (type === 'tunnel' && seg > 6 && rawEnvPick(seg - 1, sd) === 'tunnel') {
+      type = 'bridge';
+    }
+    if (type === 'tunnel') {
+      const g0 = 175 + 250 * Math.max(0, Math.floor((s - 175) / 250));
+      for (const g of [g0, g0 + 250]) {
+        if (e > g - 42 && s < g + 24) { type = 'bridge'; break; }
+      }
+    }
+    if (type === 'tunnel') {
+      const p0 = Math.floor(s / WORLD_LEN) * WORLD_LEN;
+      for (const p of [p0, p0 + WORLD_LEN]) {
+        if (p > 0 && e > p - 24 && s < p + 24) { type = 'station'; break; }
+      }
+    }
+  }
+  envCache.set(seg, type);
+  return type;
+}
+
+function allowHigh(z0, z1, sd = courseSeed) {
+  for (let seg = Math.floor(Math.max(0, z0 - 14) / 30); seg <= Math.floor((z1 + 18) / 30); seg++) {
+    if (envAt(seg, sd) === 'tunnel') return false;
+  }
+  return true;
+}
+
+function difficulty(d, life = null, extra = null) {
+  const ex = extra == null ? !!(run?.extra) : extra;
+  const t = life == null ? (run && Math.abs(d - run.d) < 30 ? run.life : d / 14.5) : life;
+  const vMin = 11, vMax = ex ? 24.5 : 19.2, k = ex ? 0.02 : 0.018;
+  const speed = vMin + (vMax - vMin) * (1 - Math.exp(-k * Math.max(0, t)));
+  const u = clamp((speed - vMin) / (19.2 - vMin), 0, 1.6);
+  return { speed, u, safeBuffer: speed * 0.44, t };
+}
+
+function addGemLine(gems, at, l, n = 5, step = 2.1, y = 1.04) {
+  for (let i = 0; i < n; i++) gems.push({ at: at + i * step, l, y, used: false });
+}
+function addGemArc(gems, centerAt, l, baseY = 1.04, peak = 1.35) {
+  for (let i = -2; i <= 2; i++) {
+    const f = 1 - (i * i) / 4;
+    gems.push({ at: centerAt + i * 2.1, l, y: baseY + peak * f, used: false });
+  }
+}
+function addGemRamp(gems, startAt, l) {
+  for (let i = 0; i < 6; i++) {
+    const f = clamp(i / 2.2, 0, 1);
+    gems.push({ at: startAt + 1 + i * 2, l, y: 1.05 + f * TRAIN_H, used: false });
+  }
+}
+function addGemDiag(gems, startAt, l1, l2, y = 1.04) {
+  for (let i = 0; i < 4; i++) {
+    const f = i / 3;
+    gems.push({ at: startAt + i * 2.2, l: mix(l1, l2, f), y, used: false });
+  }
+}
+
+function buildCourse(start = 0, amount = TOTAL_QUIZZES, sd = courseSeed, isExtra = false) {
+  resetEnvCache(sd);
+  const obs = [], gems = [], items = [];
+  const R = rand(((sd ^ Math.imul(start + 17, 2654435761)) >>> 0) || 1);
+  const endAll = start + 250 * amount;
+  const extraFlag = isExtra || start >= TOTAL_DIST;
+
+  const nearForbidden = (z0, z1) => {
+    if (z0 < 36) return true;
+    if (!extraFlag && z1 > TOTAL_DIST - 52) return true;
+    const g0 = 175 + 250 * Math.max(0, Math.floor((z0 - 175) / 250));
+    for (const g of [g0, g0 + 250]) if (z1 > g - 26 && z0 < g + 14) return true;
+    const p0 = Math.floor(z0 / WORLD_LEN) * WORLD_LEN;
+    for (const p of [p0, p0 + WORLD_LEN]) if (p > 0 && z1 > p - 12 && z0 < p + 12) return true;
+    return false;
+  };
+  const nextGateFrom = z => 175 + 250 * Math.max(0, Math.floor((z + 75) / 250));
+  const pick = a => a[Math.floor(R() * a.length)];
+  const other = l => {
+    const arr = [-1, 0, 1].filter(x => x !== l);
+    if (R() < 0.5) [arr[0], arr[1]] = [arr[1], arr[0]]; // Randomize left/right symmetry!
+    return arr;
+  };
+
+  let cursor = start, intense = 0, jetCD = 0, pogoCD = 0, lastSafe = 0;
+
+  // Randomized gentle onboarding (0..175m): teaches jump, slide, 2F->2F roof jump with fresh lanes per run
+  if (start === 0) {
+    const o1 = pick([-1, 0, 1]);
+    const o2 = pick(other(o1));
+    const rLane = pick([-1, 0, 1]);
+    const hLane = rLane === 0 ? pick([-1, 1]) : 0;
+    const o4 = pick(other(hLane));
+    const j1 = Math.round((R() - 0.5) * 3);
+    const j2 = Math.round((R() - 0.5) * 3);
+
+    addGemLine(gems, 16, 0, 4, 2.1, 1.04);
+    addGemDiag(gems, 26, 0, o1, 1.04);
+    obs.push({ at: 48 + j1, l: o1, kind: 'low', len: 1, hit: false });
+    addGemArc(gems, 48 + j1, o1, 1.04, 1.28);
+
+    obs.push({ at: 72 + j2, l: o2, kind: 'high', len: 1, hit: false });
+    addGemLine(gems, 68 + j2, o2, 4, 2.0, 0.58);
+
+    obs.push({ at: 96, l: rLane, kind: 'ramp', len: 14, hit: false });
+    addGemRamp(gems, 96, rLane);
+    obs.push({ at: 113.2, l: hLane, kind: 'train', len: 12, hit: false });
+    addGemArc(gems, 112, hLane, TRAIN_H + 0.9, 1.2);
+    addGemLine(gems, 117, hLane, 4, 2.0, TRAIN_H + 0.95);
+
+    obs.push({ at: 137 + j1, l: o4, kind: R() < 0.5 ? 'low' : 'high', len: 1, hit: false });
+    addGemLine(gems, 134 + j1, hLane, 4, 2.1, 1.04);
+    cursor = 192 + Math.floor(R() * 4);
+    lastSafe = hLane;
+  }
+
+  while (cursor < endAll - 16) {
+    const df = difficulty(cursor, cursor / 14.5, extraFlag);
+    const buf = Math.max(5, Math.ceil(df.safeBuffer));
+    const estT = df.t;
+    let chunkLen = 20;
+
+    if (nearForbidden(cursor, cursor + 28)) {
+      const g = nextGateFrom(cursor);
+      if (cursor < g && cursor + 28 > g - 26) {
+        if (cursor < g - 10) addGemLine(gems, Math.max(cursor, g - 22), lastSafe, 4, 2.1, 1.04);
+        cursor = Math.max(cursor + 10, g + 16);
+        continue;
+      }
+      cursor += 10;
+      continue;
+    }
+
+    const highOK = allowHigh(cursor, cursor + 38, sd);
+    let safe = clamp(lastSafe + (R() < 0.28 ? 0 : R() < 0.5 ? 1 : -1), -1, 1);
+    const sides = other(safe), lA = sides[0], lB = sides[1];
+    const distGate = nextGateFrom(cursor) - cursor;
+
+    let tier = 1;
+    if (!highOK) {
+      tier = 'tunnel';
+    } else if (intense >= 2 + (R() < 0.55 ? 1 : 0)) {
+      tier = 0; intense = 0;
+    } else {
+      const roll = R();
+      if (estT < 25) tier = roll < 0.1 ? 0 : roll < 0.65 ? 1 : 2;
+      else if (estT < 75) tier = roll < 0.08 ? 0 : roll < 0.3 ? 1 : roll < 0.72 ? 2 : 3;
+      else tier = roll < 0.08 ? 0 : roll < 0.42 ? 2 : 3;
+    }
+
+    if (tier === 'tunnel') {
+      const pat = pick(['tun_one', 'tun_two', 'tun_pil']);
+      if (pat === 'tun_one') {
+        obs.push({ at: cursor + 2, l: lA, kind: 'arch', len: 1.2, hit: false });
+        obs.push({ at: cursor + 2, l: lB, kind: R() < 0.5 ? 'low' : 'high', len: 1, hit: false });
+        obs.push({ at: cursor + buf + 7, l: lB, kind: 'arch', len: 1.2, hit: false });
+        addGemLine(gems, cursor + 2, safe, 5, 2.2, 1.04);
+        chunkLen = buf + 14;
+      } else if (pat === 'tun_two') {
+        obs.push({ at: cursor + 3, l: lA, kind: 'arch', len: 1.2, hit: false });
+        obs.push({ at: cursor + 3, l: lB, kind: 'arch', len: 1.2, hit: false });
+        obs.push({ at: cursor + buf + 8, l: safe, kind: R() < 0.5 ? 'low' : 'high', len: 1, hit: false });
+        addGemDiag(gems, cursor, lastSafe, safe, 1.04);
+        addGemLine(gems, cursor + 7, safe, 4, 2.1, 1.04);
+        chunkLen = buf + 14;
+      } else {
+        obs.push({ at: cursor + 2, l: lA, kind: 'pillar', len: 1, hit: false });
+        obs.push({ at: cursor + buf + 5, l: lB, kind: 'pillar', len: 1, hit: false });
+        obs.push({ at: cursor + buf + 5, l: safe, kind: R() < 0.5 ? 'low' : 'high', len: 1, hit: false });
+        addGemLine(gems, cursor + 2, safe, 5, 2.2, 1.04);
+        chunkLen = buf + 13;
+      }
+      intense = Math.max(0, intense - 1);
+    } else if (tier === 0) {
+      const canJet = jetCD <= 0 && cursor >= 300 && distGate >= 110 && allowHigh(cursor, cursor + 42, sd);
+      const canRoof = !nearForbidden(cursor, cursor + 38) && allowHigh(cursor, cursor + 40, sd);
+      const pat = canJet && R() < 0.45 ? 'b_jet' : canRoof && R() < 0.72 ? 'b_roof' : 'b_open';
+      if (pat === 'b_jet') {
+        items.push({ at: cursor + 4, l: safe, y: 1.35, kind: 'jetpack', used: false });
+        addGemLine(gems, cursor + 1, safe, 2, 2, 1.15);
+        jetCD = 380; chunkLen = 18;
+      } else if (pat === 'b_roof') {
+        const hopL = R() < 0.5 ? safe : (safe === 0 ? pick([-1, 1]) : 0);
+        obs.push({ at: cursor + 2, l: safe, kind: 'ramp', len: 14, hit: false }); addGemRamp(gems, cursor + 2, safe);
+        obs.push({ at: cursor + 19.2, l: hopL, kind: 'train', len: 12, hit: false }); addGemArc(gems, cursor + 17.8, hopL, TRAIN_H + 0.9, 1.2);
+        addGemLine(gems, cursor + 22, hopL, 4, 2.1, TRAIN_H + 0.95);
+        chunkLen = 33 + buf; safe = hopL;
+      } else {
+        obs.push({ at: cursor + 4, l: lA, kind: R() < 0.5 ? 'low' : 'high', len: 1, hit: false });
+        addGemDiag(gems, cursor + 1, lastSafe, safe, 1.04); addGemLine(gems, cursor + 9, safe, 4, 2.1, 1.04);
+        chunkLen = 16;
+      }
+    } else if (tier === 1) {
+      const canHop1 = !nearForbidden(cursor, cursor + 38) && allowHigh(cursor, cursor + 40, sd);
+      const poolT1 = ['t1_low_high', 't1_train', 't1_wall', 't1_pillar'];
+      if (canHop1) poolT1.push('t1_hop2f', 't1_hop2f');
+      const pat = pick(poolT1);
+      if (pat === 't1_hop2f') {
+        const hopL = safe === 0 ? pick([-1, 1]) : (R() < 0.5 ? 0 : safe);
+        obs.push({ at: cursor + 2, l: safe, kind: 'ramp', len: 14, hit: false }); addGemRamp(gems, cursor + 2, safe);
+        obs.push({ at: cursor + 19.2, l: hopL, kind: 'train', len: 12, hit: false }); addGemArc(gems, cursor + 17.8, hopL, TRAIN_H + 0.9, 1.2);
+        obs.push({ at: cursor + 22, l: other(hopL)[0], kind: R() < 0.5 ? 'low' : 'high', len: 1, hit: false });
+        addGemLine(gems, cursor + 22, hopL, 4, 2.1, TRAIN_H + 0.95);
+        chunkLen = 33 + buf; safe = hopL;
+      } else if (pat === 't1_low_high') {
+        const k1 = R() < 0.55 ? 'low' : 'high';
+        const k2 = k1 === 'low' ? 'high' : 'low';
+        obs.push({ at: cursor + 2, l: lA, kind: k1, len: 1, hit: false });
+        obs.push({ at: cursor + 2, l: lB, kind: R() < 0.65 ? 'wall' : 'pillar', len: 1.3, hit: false });
+        obs.push({ at: cursor + buf + 6, l: safe, kind: k2, len: 1, hit: false });
+        if (k1 === 'low') addGemArc(gems, cursor + 2, lA, 1.04, 1.25);
+        else addGemLine(gems, cursor + 2, safe, 4, 2.1, 1.04);
+        addGemLine(gems, cursor + buf + 5, safe, 4, 2.0, k2 === 'high' ? 0.58 : 1.04);
+        chunkLen = buf + 13;
+      } else if (pat === 't1_train') {
+        obs.push({ at: cursor + 2, l: lA, kind: 'train', len: 12, hit: false });
+        obs.push({ at: cursor + 5, l: lB, kind: R() < 0.5 ? 'low' : 'high', len: 1, hit: false });
+        obs.push({ at: cursor + 11, l: safe, kind: R() < 0.5 ? 'high' : 'low', len: 1, hit: false });
+        addGemLine(gems, cursor + 2, safe, 5, 2.1, 1.04);
+        chunkLen = 16 + buf;
+      } else if (pat === 't1_wall') {
+        obs.push({ at: cursor + 3, l: lA, kind: 'wall', len: 1.3, hit: false });
+        obs.push({ at: cursor + 3, l: lB, kind: R() < 0.6 ? 'low' : 'high', len: 1, hit: false });
+        obs.push({ at: cursor + buf + 8, l: safe, kind: R() < 0.65 ? 'wall' : 'pillar', len: 1.3, hit: false });
+        addGemDiag(gems, cursor + 1, safe, lB, 1.04); addGemLine(gems, cursor + buf + 7, lB, 4, 2.1, 1.04);
+        chunkLen = buf + 14; safe = lB;
+      } else {
+        obs.push({ at: cursor + 2, l: lA, kind: 'pillar', len: 1, hit: false });
+        obs.push({ at: cursor + 2, l: lB, kind: R() < 0.5 ? 'high' : 'low', len: 1, hit: false });
+        obs.push({ at: cursor + buf + 6, l: safe, kind: R() < 0.5 ? 'low' : 'high', len: 1, hit: false });
+        obs.push({ at: cursor + buf + 6, l: lB, kind: 'pillar', len: 1, hit: false });
+        addGemLine(gems, cursor + 2, safe, 5, 2.1, 1.04);
+        chunkLen = buf + 14;
+      }
+      intense++;
+    } else if (tier === 2) {
+      const canPogo = pogoCD <= 0 && distGate >= 75 && allowHigh(cursor, cursor + 40, sd) && !nearForbidden(cursor, cursor + 28);
+      const canHop = !nearForbidden(cursor, cursor + 38) && allowHigh(cursor, cursor + 40, sd);
+      const canChain = !nearForbidden(cursor, cursor + 52) && allowHigh(cursor, cursor + 54, sd);
+      const poolT2 = ['t2_mtrain', 't2_div', 't2_pilhigh'];
+      if (canHop) poolT2.push('t2_hop');
+      if (canChain) poolT2.push('t2_chain2f');
+      if (canPogo) poolT2.push('t2_pogo');
+      const pat = pick(poolT2);
+
+      if (pat === 't2_chain2f') {
+        const hop1 = safe === 0 ? pick([-1, 1]) : 0;
+        const hop2 = hop1 === 0 ? pick([-1, 1]) : (R() < 0.5 ? 0 : hop1);
+        obs.push({ at: cursor + 2, l: safe, kind: 'ramp', len: 14, hit: false }); addGemRamp(gems, cursor + 2, safe);
+        obs.push({ at: cursor + 19.3, l: hop1, kind: 'train', len: 12, hit: false }); addGemArc(gems, cursor + 17.8, hop1, TRAIN_H + 0.9, 1.2);
+        obs.push({ at: cursor + 34.6, l: hop2, kind: 'train', len: 12, hit: false }); addGemArc(gems, cursor + 33.1, hop2, TRAIN_H + 0.9, 1.2);
+        obs.push({ at: cursor + 23, l: other(hop1)[0], kind: R() < 0.5 ? 'low' : 'high', len: 1, hit: false });
+        addGemLine(gems, cursor + 37, hop2, 4, 2.1, TRAIN_H + 0.95);
+        chunkLen = 48 + buf; safe = hop2;
+      } else if (pat === 't2_hop') {
+        const hopL = safe === 0 ? pick([-1, 1]) : 0;
+        obs.push({ at: cursor + 2, l: safe, kind: 'ramp', len: 14, hit: false }); addGemRamp(gems, cursor + 2, safe);
+        obs.push({ at: cursor + 4, l: hopL, kind: R() < 0.5 ? 'low' : 'high', len: 1, hit: false });
+        obs.push({ at: cursor + 19.3, l: hopL, kind: 'train', len: 12, hit: false }); addGemArc(gems, cursor + 17.8, hopL, TRAIN_H + 0.9, 1.2);
+        obs.push({ at: cursor + 22, l: safe, kind: R() < 0.5 ? 'high' : 'low', len: 1, hit: false });
+        addGemLine(gems, cursor + 22, hopL, 4, 2.1, TRAIN_H + 0.95);
+        chunkLen = 33 + buf; safe = hopL;
+      } else if (pat === 't2_mtrain') {
+        const meet = cursor + 7, mvRoom = distGate > 68;
+        if (mvRoom) {
+          const vt = 9.5, sp = meet + vt * (56 / df.speed);
+          obs.push({ at: sp, spawnAt: sp, triggerAt: meet - 56, minAt: meet - 26, l: lA, kind: 'mtrain', len: 12, speed: vt, active: false, warned: false, hit: false });
+        } else {
+          obs.push({ at: cursor + 2, l: lA, kind: 'train', len: 12, hit: false });
+        }
+        obs.push({ at: cursor + 4, l: lB, kind: R() < 0.5 ? 'low' : 'high', len: 1, hit: false });
+        obs.push({ at: cursor + buf + 9, l: lB, kind: R() < 0.5 ? 'high' : 'low', len: 1, hit: false });
+        addGemLine(gems, cursor + 2, safe, 5, 2.2, 1.04);
+        chunkLen = 17 + buf;
+      } else if (pat === 't2_div') {
+        const divL = safe < 0 ? -0.5 : safe > 0 ? 0.5 : pick([-0.5, 0.5]);
+        obs.push({ at: cursor + 2, l: divL, kind: 'divider', len: 8, hit: false });
+        obs.push({ at: cursor + 4, l: safe, kind: 'low', len: 1, hit: false }); addGemArc(gems, cursor + 4, safe, 1.04, 1.25);
+        obs.push({ at: cursor + buf + 8, l: lA, kind: R() < 0.5 ? 'high' : 'low', len: 1, hit: false });
+        chunkLen = 14 + buf;
+      } else if (pat === 't2_pogo') {
+        items.push({ at: cursor + 3, l: safe, y: 1.25, kind: 'pogo', used: false });
+        obs.push({ at: cursor + 10, l: safe, kind: 'train', len: 12, hit: false });
+        obs.push({ at: cursor + 10, l: lA, kind: 'wall', len: 1.3, hit: false });
+        for (const l of [-1, 0, 1]) addGemArc(gems, cursor + 14, l, 3.9, 1.35);
+        pogoCD = 240; chunkLen = 24 + buf;
+      } else {
+        obs.push({ at: cursor + 2, l: lA, kind: 'pillar', len: 1, hit: false });
+        obs.push({ at: cursor + 2, l: lB, kind: R() < 0.5 ? 'high' : 'low', len: 1, hit: false });
+        obs.push({ at: cursor + buf + 7, l: safe, kind: 'low', len: 1, hit: false }); addGemArc(gems, cursor + buf + 7, safe, 1.04, 1.25);
+        obs.push({ at: cursor + buf + 7, l: lA, kind: R() < 0.65 ? 'wall' : 'pillar', len: 1.3, hit: false });
+        chunkLen = buf + 14;
+      }
+      intense++;
+    } else {
+      const canSky = !nearForbidden(cursor, cursor + 52) && allowHigh(cursor, cursor + 54, sd);
+      const canCan = !nearForbidden(cursor, cursor + 38) && allowHigh(cursor, cursor + 40, sd);
+      const poolT3 = ['t3_dual_mv', 't3_combo', 't3_div_mv'];
+      if (canSky) poolT3.push('t3_skyhop', 't3_skyhop');
+      if (canCan) poolT3.push('t3_canyon');
+      const pat = pick(poolT3);
+
+      if (pat === 't3_skyhop') {
+        const hop1 = safe === 0 ? pick([-1, 1]) : 0;
+        const hop2 = R() < 0.45 ? hop1 : (hop1 === 0 ? pick([-1, 1]) : 0);
+        obs.push({ at: cursor + 2, l: safe, kind: 'ramp', len: 14, hit: false }); addGemRamp(gems, cursor + 2, safe);
+        obs.push({ at: cursor + 5, l: hop1, kind: R() < 0.65 ? 'wall' : 'pillar', len: 1.3, hit: false });
+        obs.push({ at: cursor + 19.5, l: hop1, kind: 'train', len: 12, hit: false }); addGemArc(gems, cursor + 18, hop1, TRAIN_H + 0.9, 1.2);
+        obs.push({ at: cursor + 35, l: hop2, kind: 'train', len: 12, hit: false }); addGemArc(gems, cursor + 33.5, hop2, TRAIN_H + 0.9, 1.2);
+        obs.push({ at: cursor + 38, l: other(hop2)[0], kind: R() < 0.5 ? 'high' : 'low', len: 1, hit: false });
+        addGemLine(gems, cursor + 38, hop2, 4, 2.1, TRAIN_H + 0.95);
+        chunkLen = 49 + buf; safe = hop2;
+      } else if (pat === 't3_canyon') {
+        obs.push({ at: cursor + 2, l: lA, kind: 'train', len: 12, hit: false });
+        obs.push({ at: cursor + 2, l: safe, kind: 'ramp', len: 14, hit: false }); addGemRamp(gems, cursor + 2, safe);
+        obs.push({ at: cursor + 19.4, l: lB, kind: 'train', len: 12, hit: false }); addGemArc(gems, cursor + 18, lB, TRAIN_H + 0.9, 1.2);
+        obs.push({ at: cursor + 23, l: safe, kind: R() < 0.5 ? 'low' : 'high', len: 1, hit: false });
+        addGemLine(gems, cursor + 22, lB, 4, 2.1, TRAIN_H + 0.95);
+        chunkLen = 33 + buf; safe = lB;
+      } else if (pat === 't3_dual_mv' && distGate > 78) {
+        const vt = 10.5, m1 = cursor + 7, m2 = cursor + 18;
+        const s1 = m1 + vt * (56 / df.speed), s2 = m2 + vt * (56 / df.speed);
+        obs.push({ at: s1, spawnAt: s1, triggerAt: m1 - 56, minAt: m1 - 26, l: lA, kind: 'mtrain', len: 12, speed: vt, active: false, warned: false, hit: false });
+        obs.push({ at: s2, spawnAt: s2, triggerAt: m2 - 56, minAt: m2 - 26, l: lB, kind: 'mtrain', len: 12, speed: vt, active: false, warned: false, hit: false });
+        addGemDiag(gems, cursor + 1, lastSafe, safe, 1.04); addGemLine(gems, cursor + 9, safe, 5, 2.2, 1.04);
+        chunkLen = 24 + buf;
+      } else if (pat === 't3_combo') {
+        obs.push({ at: cursor + 2, l: safe, kind: 'low', len: 1, hit: false });
+        obs.push({ at: cursor + 2, l: lA, kind: 'wall', len: 1.3, hit: false }); addGemArc(gems, cursor + 2, safe, 1.04, 1.25);
+        obs.push({ at: cursor + buf + 6, l: safe, kind: 'high', len: 1, hit: false });
+        obs.push({ at: cursor + buf + 6, l: lB, kind: 'wall', len: 1.3, hit: false }); addGemLine(gems, cursor + buf + 5, safe, 3, 2, 0.58);
+        obs.push({ at: cursor + 2 * buf + 10, l: safe, kind: 'wall', len: 1.3, hit: false });
+        obs.push({ at: cursor + 2 * buf + 10, l: lA, kind: 'wall', len: 1.3, hit: false });
+        addGemDiag(gems, cursor + buf + 10, safe, lB, 1.04);
+        chunkLen = 2 * buf + 16; safe = lB;
+      } else {
+        const divL = safe < 0 ? -0.5 : safe > 0 ? 0.5 : pick([-0.5, 0.5]);
+        obs.push({ at: cursor + 2, l: divL, kind: 'divider', len: 8, hit: false });
+        if (distGate > 70) {
+          const vt = 10, m = cursor + 9, sp = m + vt * (56 / df.speed);
+          obs.push({ at: sp, spawnAt: sp, triggerAt: m - 56, minAt: m - 26, l: lA, kind: 'mtrain', len: 12, speed: vt, active: false, warned: false, hit: false });
+        } else {
+          obs.push({ at: cursor + 3, l: lA, kind: 'train', len: 12, hit: false });
+        }
+        obs.push({ at: cursor + 5, l: safe, kind: 'low', len: 1, hit: false }); addGemArc(gems, cursor + 5, safe, 1.04, 1.25);
+        chunkLen = 17 + buf;
+      }
+      intense++;
+    }
+
+    // Small randomized pacing jitter (+0..2m) so repeated runs never align identically
+    const stepAdvance = chunkLen + Math.floor(R() * 2.4);
+    cursor += stepAdvance;
+    jetCD = Math.max(0, jetCD - stepAdvance);
+    pogoCD = Math.max(0, pogoCD - stepAdvance);
+    lastSafe = safe;
+  }
+
+  obs.sort((a, b) => a.at - b.at);
+  gems.sort((a, b) => a.at - b.at);
+  items.sort((a, b) => a.at - b.at);
+
+  const statics = [], movers = [];
+  for (const o of obs) {
+    if (o.kind === 'mtrain') movers.push(o);
+    else statics.push(o);
+  }
+  return { obs, statics, movers, gems, items, obsHead: 0, gemHead: 0 };
+}
+
+// ============================================================================
+// 8. 3D DRAW LOOP (SLIDING CURSORS & MINIMAL PER-FRAME WORK)
+// ============================================================================
+function draw(dt) {
+  if (!renderer || !run || !hero || mode === 'home' || mode === 'result') return;
+  const r = run, d = r.d, w = r.extra ? 6 : Math.min(5, Math.floor(d / WORLD_LEN));
+  const question = mode === 'quiz', graded = mode === 'feed';
+  useWorld(w);
+
+  const rem = WORLD_LEN - (d % WORLD_LEN);
+  const hasNextPortal = !question && !graded && (r.extra || d < TOTAL_DIST - 40);
+  // Pre-warm next world geometry early (60m before portal) to prevent mobile stutter at transitions
+  if (hasNextPortal && rem < 60 && !r.extra && w < 5 && !themeGeo[w + 1]) ensureWorld(w + 1);
+
+  const warpIn = hasNextPortal && rem < 14 ? clamp(1 - rem / 14, 0, 1) : 0;
+  if (worldTrans > 0) worldTrans = Math.max(0, worldTrans - dt / 1.05);
+  if (bannerTime > 0) {
+    bannerTime -= dt;
+    if (bannerTime <= 0) $('worldBanner').classList.remove('on');
+  }
+
+  const warpAmt = Math.max(warpIn * 0.55, Math.pow(worldTrans, 1.35) * 0.82);
+  if (warpAmt > 0.01) {
+    const col = warpIn > worldTrans && !r.extra && w < 5
+      ? '#' + WORLDS[w + 1][3].toString(16).padStart(6, '0')
+      : warpColor;
+    const wEl = $('warp');
+    wEl.style.opacity = (reduced ? warpAmt * 0.42 : warpAmt).toFixed(3);
+    wEl.style.background = `radial-gradient(circle at 50% 45%, rgba(255,255,255,${(warpAmt * 0.88).toFixed(2)}) 0%, ${col}aa 48%, #071438cc 100%)`;
+    warpActive = true;
+  } else if (warpActive) {
+    $('warp').style.opacity = '0';
+    warpActive = false;
+  }
+
+  const inTun = !question && !graded && envAt(Math.floor((d + 6) / 30)) === 'tunnel';
+  tunnelBlend = mix(tunnelBlend, inTun ? 1 : 0, Math.min(1, dt * 4.5));
+  const farPre = clamp(4.4 / aspect, 0, 16), camBack = Math.max(5.55, farPre) + 2.5;
+  const inTunCam = !question && !graded && (
+    envAt(Math.floor((d + 10) / 30)) === 'tunnel' ||
+    envAt(Math.floor(d / 30)) === 'tunnel' ||
+    envAt(Math.floor(Math.max(0, d - camBack) / 30)) === 'tunnel'
+  );
+  tunnelCam = mix(tunnelCam, inTunCam ? 1 : 0, Math.min(1, dt * (inTunCam ? 5.0 : 1.6)));
+
+  const t = WORLDS[w], n = WORLDS[Math.min(6, w + 1)];
+  const u = w >= 5 ? 0 : clamp(((d % WORLD_LEN) - (WORLD_LEN - 45)) / 45, 0, 1);
+  const warpMix = Math.max(warpIn, worldTrans);
+
+  sky.material.uniforms.a.value.set(t[1]).lerp(scratchCol.set(n[1]), u).lerp(scratchCol.set(0x0b1633), tunnelBlend * 0.72).lerp(scratchCol.set(white), warpMix * 0.38);
+  sky.material.uniforms.b.value.set(t[2]).lerp(scratchCol.set(n[2]), u).lerp(scratchCol.set(0x162b54), tunnelBlend * 0.78).lerp(scratchCol.set(white), warpMix * 0.48);
+  scene.fog.color.copy(sky.material.uniforms.b.value);
+
+  const baseNear = mix(13, 8, tunnelBlend);
+  const baseFar = mix(r.jet > 0 ? 64 : (low ? 44 : 54), low ? 32 : 38, tunnelBlend);
+  scene.fog.near = mix(baseNear, 5, warpMix);
+  scene.fog.far = mix(baseFar, 24, warpMix);
+  hemiLight.intensity = mix(1.55, 0.95, tunnelBlend) + warpMix * 0.35;
+  sunLight.intensity = mix(1.65, 0.78, tunnelBlend);
+  rimLight.intensity = mix(1.08, 1.45, tunnelBlend) + warpMix * 0.4;
+
+  const baseFov = aspect < 0.7 ? 68 : 56;
+  const tgtFov = (reduced || question || graded) ? baseFov : baseFov + Math.sin(worldTrans * pi) * 8.5 + warpIn * 4.5;
+  if (Math.abs(camera.fov - tgtFov) > 0.05) { camera.fov = tgtFov; camera.updateProjectionMatrix(); }
+
+  const dist = r.gate - d;
+  const gateStraight = (question || graded) ? 0 : clamp((dist - 10) / 24, 0, 1);
+  const tgtCX = (question || graded) ? 0 : Math.sin(d * 0.011) * 5.2 * gateStraight;
+  const tgtCY = (question || graded) ? 0 : (r.jet > 0 ? -2.2 : -4.4) * gateStraight;
+  curveU.uX.value = mix(curveU.uX.value, tgtCX, Math.min(1, dt * 4));
+  curveU.uY.value = mix(curveU.uY.value, tgtCY, Math.min(1, dt * 4));
+
+  for (let i = 0; i < ENV_TYPES.length; i++) envMeshes[ENV_TYPES[i]].count = 0;
+  const segBase = Math.floor(d / 30);
+  tmpObj.rotation.set(0, 0, 0); tmpObj.scale.set(1, 1, 1);
+  for (let i = 0; i < 4; i++) {
+    const seg = segBase + i - 1;
+    const m = envMeshes[envAt(seg)];
+    if (m.count < m.instanceMatrix.count) {
+      tmpObj.position.set(0, 0, d - seg * 30);
+      tmpObj.updateMatrix();
+      m.setMatrixAt(m.count++, tmpObj.matrix);
+    }
+  }
+  for (let i = 0; i < ENV_TYPES.length; i++) envMeshes[ENV_TYPES[i]].instanceMatrix.needsUpdate = true;
+
+  for (let i = 0; i < OBS_KINDS.length; i++) obstacles[OBS_KINDS[i]].count = 0;
+  pickups.jetpack.count = 0; pickups.pogo.count = 0;
+  gemObj.count = 0;
+
+  if (!question && !graded) {
+    const obsLim = r.jet > 0 ? 72 : 64;
+    const statics = course.statics;
+    while (course.obsHead < statics.length && statics[course.obsHead].at + 16 < d - 8) course.obsHead++;
+
+    tmpObj.rotation.set(0, 0, 0); tmpObj.scale.set(1, 1, 1);
+    for (let i = course.obsHead; i < statics.length; i++) {
+      const a = statics[i];
+      const gap = a.at - d;
+      if (gap > obsLim) break;
+      if (a.cleared) continue;
+      const len = a.len || 1;
+      if (gap + len < -6) continue;
+      if (a.hit && a.kind !== 'train' && a.kind !== 'ramp' && a.kind !== 'divider' && a.kind !== 'arch') continue;
+      if (gap > dist && dist <= 30) continue;
+      const o = obstacles[a.kind];
+      if (!o || o.count >= o.instanceMatrix.count) continue;
+      tmpObj.position.set(lane(a.l), 0, -gap); tmpObj.updateMatrix();
+      o.setMatrixAt(o.count++, tmpObj.matrix);
+    }
+
+    const movers = course.movers;
+    const mMesh = obstacles.mtrain;
+    for (let i = 0; i < movers.length; i++) {
+      const a = movers[i];
+      if (a.cleared) continue;
+      const gap = a.at - d;
+      if (gap > obsLim || gap + (a.len || 12) < -6) continue;
+      if (gap > dist && dist <= 30) continue;
+      if (mMesh.count >= mMesh.instanceMatrix.count) break;
+      tmpObj.position.set(lane(a.l), 0, -gap); tmpObj.updateMatrix();
+      mMesh.setMatrixAt(mMesh.count++, tmpObj.matrix);
+    }
+
+    const items = course.items;
+    for (let i = 0; i < items.length; i++) {
+      const p = items[i];
+      if (p.used) continue;
+      const gap = p.at - d;
+      if (gap > 60 || gap < -3 || (gap > dist && dist <= 30)) continue;
+      const o = pickups[p.kind];
+      if (!o || o.count >= o.instanceMatrix.count) continue;
+      tmpObj.position.set(lane(p.l), (p.y || 1.25) + Math.sin(clock3 * 4 + gap * 0.3) * 0.15, -gap);
+      tmpObj.rotation.set(0, clock3 * 2.4, 0); tmpObj.scale.set(1.15, 1.15, 1.15);
+      tmpObj.updateMatrix(); o.setMatrixAt(o.count++, tmpObj.matrix);
+    }
+
+    tmpObj.scale.set(1, 1, 1);
+    const gems = course.gems;
+    while (course.gemHead < gems.length && gems[course.gemHead].at < d - 3) course.gemHead++;
+    for (let i = course.gemHead; i < gems.length; i++) {
+      const a = gems[i];
+      const gap = a.at - d;
+      if (gap > 56) break;
+      if (a.used || gap < -2 || gemObj.count >= gemObj.instanceMatrix.count) continue;
+      tmpObj.position.set(lane(a.l), (a.y ?? 1.04) + Math.sin(clock3 * 3 + gap * 0.28) * 0.09, -gap);
+      tmpObj.rotation.set(0.03, clock3 * 2 + gap * 0.19, 0);
+      tmpObj.updateMatrix(); gemObj.setMatrixAt(gemObj.count++, tmpObj.matrix);
+    }
+  }
+
+  gemObj.instanceMatrix.needsUpdate = true;
+  for (let i = 0; i < OBS_KINDS.length; i++) obstacles[OBS_KINDS[i]].instanceMatrix.needsUpdate = true;
+  pickups.jetpack.instanceMatrix.needsUpdate = true;
+  pickups.pogo.instanceMatrix.needsUpdate = true;
+
+  const cross = graded && r.ft < 0.65;
+  for (let i = 0; i < 3; i++) {
+    const g = doors[i];
+    g.visible = ((dist <= 35 && dist >= 0) || question) && (!graded || cross);
+    g.position.z = (question || cross) ? -4 : -Math.max(4, dist);
+    if (g.visible) {
+      const mat = g.children[1].material;
+      mat.color.set(cross ? (i === activeQuiz.q.correct ? 0x19ff9e : i === activeQuiz.selected ? 0xff3156 : 0x8394b0) : [0xff697a, 0x27e9ff, 0xffcf34][i]);
+      mat.opacity = cross ? 0.74 : 0.46;
+    }
+  }
+
+  portal.visible = !question && !graded && rem < 56;
+  portal.position.z = -rem;
+  if (portal.visible) {
+    portal.scale.setScalar(1 + warpIn * 0.24 + Math.sin(clock3 * 6) * 0.03);
+    for (let i = 0; i < portal.children.length; i++) {
+      portal.children[i].rotation.z = clock3 * (i % 2 ? 2.2 : -1.6) * (1 + warpIn * 2);
+    }
+  }
+
+  const airborne = r.y > r.groundY + 0.08 || r.vy > 0;
+  const sliding = r.slide > 0 && !airborne && r.jet <= 0;
+  const flying = r.jet > 0;
+  if (cross) {
+    const p = Math.min(1, r.ft / 0.61), offset = activeQuiz.selected < 0 ? 0 : lane(activeQuiz.selected - 1);
+    pose('Run', p * 0.94); hero.rotation.set(0, pi, 0); hero.position.set(offset * Math.sin(p * pi / 2), 0, -4 * p);
+  } else if (graded) {
+    pose(activeQuiz.hit ? 'QuizCorrect' : 'QuizWrong', Math.min(0.62, (r.ft - 0.65) * 1.25));
+    hero.rotation.set(0, -0.28, 0); hero.position.set(aspect > 1.22 && innerHeight < 580 ? 2.5 : 0, 0, 1.3);
+  } else {
+    const jumpPhase = r.pogo > 0 ? clamp(1 - r.pogo / 1.65, 0, 1) : clamp(0.5 - r.vy / 18, 0, 1);
+    pose(
+      (flying || airborne) ? 'Jump' : (mode === 'running' && !sliding) ? 'Run' : 'Idle',
+      flying ? 0.45 : airborne ? jumpPhase : (mode === 'running' && !sliding) ? (r.d / 6.65) % 1 : (clock3 / 2.4) % 1,
+      sliding ? Math.min(1, Math.sin(pi * r.slide / 0.65) * 2.8) : 0
+    );
+    const wob = r.stumbleAnim > 0 ? Math.sin(r.stumbleAnim * 34) * 0.24 : 0;
+    hero.rotation.set(flying ? -0.26 : 0, pi - (r.target - r.x) * 0.105, wob);
+    hero.position.set(r.x, r.y, 0);
+  }
+
+  avatar.scale.y = 0.00328 * (sliding ? 0.66 : 1);
+  const altAbove = Math.max(0, r.y - r.groundY);
+  shadow.position.set(hero.position.x, (question || graded ? 0 : r.groundY) + 0.032, hero.position.z);
+  shadow.material.opacity = flying ? 0.18 : clamp(1 - altAbove * 0.32, 0.14, 1);
+  const sc = flying ? 0.55 : clamp(1 - altAbove * 0.14, 0.48, 1);
+  shadow.scale.set(sc, sc, 1);
+
+  shield.visible = mode === 'running' && (r.inv > 0 || r.power > 0);
+  if (shield.visible) {
+    shield.position.set(r.x, r.y + 1.02, 0);
+    shield.material.color.setHex(r.inv > 0 ? 0xff7970 : 0x24efff);
+  }
+
+  jetMesh.visible = mode === 'running' && flying;
+  if (jetMesh.visible) {
+    jetMesh.position.set(r.x, r.y + 1.05, 0.42);
+    jetMesh.rotation.set(-0.22, 0, -(r.target - r.x) * 0.08);
+    const fs = 0.7 + Math.sin(clock3 * 45) * 0.35;
+    jetFlames[0].scale.set(1, fs, 1); jetFlames[1].scale.set(1, fs, 1);
+    if (Math.random() < (IS_MOBILE ? 0.25 : 0.55)) burst(r.x + (Math.random() - 0.5) * 0.45, r.y + 0.45, 0.55, 1);
+  }
+
+  chaser.visible = mode === 'running' && r.chaser > 0;
+  if (chaser.visible) {
+    const close = clamp(r.chaser / 6.5, 0, 1);
+    const k = Math.min(1, dt * 6);
+    chaser.position.set(
+      mix(chaser.position.x, r.x, k),
+      mix(chaser.position.y, r.y + 1.45 + Math.sin(clock3 * 8) * 0.15, k),
+      mix(4.6, 1.85, Math.pow(close, 0.45))
+    );
+    chaser.rotation.y = Math.sin(clock3 * 5) * 0.28;
+    chaserEye.material.color.setHex(Math.floor(clock3 * 8) % 2 ? 0xff3854 : 0xffd24d);
+  }
+
+  const targetLift = (question || graded) ? 0 : r.jet > 0 ? 4.6 : r.y;
+  camLift = mix(camLift, targetLift, Math.min(1, dt * (r.jet > 0 ? 4.5 : 6.5)));
+  const shakeX = r.shake > 0 ? (Math.random() - 0.5) * 0.35 * r.shake : 0;
+  const shakeY = r.shake > 0 ? (Math.random() - 0.5) * 0.28 * r.shake : 0;
+  const far = clamp(4.4 / aspect, 0, 16);
+  const baseCamZ = Math.max(5.55, far) + (r.jet > 0 ? 1.35 : r.groundY > 1 ? 0.45 : 0);
+  const baseCamY = 3.45 + Math.min(1.95, (baseCamZ - 5.55) * 0.26) + camLift * (r.jet > 0 ? 0.95 : 0.88);
+  const tunCamY = 2.35 + camLift * 0.32;
+  const camZ = mix(baseCamZ, Math.min(baseCamZ, 6.2), tunnelCam);
+  const camY = mix(baseCamY, tunCamY, tunnelCam);
+
+  if (graded && !cross) {
+    camera.position.set(0, 2.25, Math.max(4.75, 2.43 / aspect) + 1.15);
+    camera.lookAt(0, aspect > 1.22 && innerHeight < 580 ? 1.04 : 1.68, 0);
+  } else {
+    const lookBase = innerHeight < 580 && aspect > 1.2 ? -0.05 : innerHeight < 800 && aspect > 1.2 ? 0.55 : 0.95;
+    const baseLookY = lookBase + camLift * (r.jet > 0 ? 0.72 : 0.78) - (r.jet > 0 ? 0.75 : 0.15);
+    const baseLookZ = r.jet > 0 ? -10.5 : -7.2;
+    camera.position.set(r.x * 0.18 + shakeX, camY + shakeY, camZ);
+    camera.lookAt(r.x * 0.06, mix(baseLookY, tunCamY - 0.12, tunnelCam), mix(baseLookZ, -18, tunnelCam));
+  }
+
+  for (let i = 0; i < sparks.length; i++) {
+    const s = sparks[i];
+    if (!s.visible) continue;
+    const u = s.userData;
+    u.t -= dt;
+    if (u.t <= 0 || question) { s.visible = false; continue; }
+    s.position.x += u.vx * dt; s.position.y += u.vy * dt; s.position.z += u.vz * dt;
+    u.vy -= 8 * dt;
+    s.rotation.x += dt * 9; s.rotation.y += dt * 7;
+    s.scale.setScalar(Math.max(0.02, u.t * 2.8));
+  }
+
+  for (let i = 0; i < sparkles.length; i++) {
+    const s = sparkles[i];
+    if (!s.visible) continue;
+    const u = s.userData;
+    u.t -= dt;
+    if (u.t <= 0 || question) { s.visible = false; continue; }
+    const p = 1 - u.t / u.dur, e = 1 - Math.pow(1 - p, 2.4);
+    s.scale.setScalar(mix(u.s0, u.s1, e));
+    s.rotation.z += dt * u.rot; s.rotation.y += dt * u.rot * 0.45;
+    u.mat.opacity = Math.pow(1 - p, 1.35);
+  }
+
+  if (crysPop > 0) {
+    crysPop = Math.max(0, crysPop - dt);
+    if (crysPop === 0) $('crys').classList.remove('pop');
+  }
+
+  renderer.render(scene, camera);
+}
+
+// ============================================================================
+// 9. QUIZ BANK, DIFFICULTY DECK & LOCAL RECORD STORE
+// ============================================================================
+function normalizeBank(raw) {
+  const rows = Array.isArray(raw) ? raw : raw?.questions;
+  if (!Array.isArray(rows)) throw Error('questions 배열이 필요합니다.');
+  const valid = [], errors = [], ids = new Set();
+  for (const [j, q] of rows.entries()) {
+    try {
+      const opts = q.options ?? q.choices, level = Number(q.level), id = String(q.id ?? '').trim();
+      if (!id || ids.has(id)) throw Error('ID 누락 또는 중복');
+      if (!Number.isInteger(level) || level < 1 || level > 6) throw Error('단계 범위는 1~6');
+      if ((q.type && q.type !== 'choice') || !Array.isArray(opts) || opts.length !== 3) throw Error('보기는 세 개가 필요합니다');
+      const options = opts.map((o, i) => typeof o === 'string'
+        ? { id: String(i + 1), text: o.trim() }
+        : { id: String(o.id ?? '').trim(), text: String(o.text ?? '').trim() });
+      if (options.some(x => !x.id || !x.text) || new Set(options.map(o => o.id)).size !== 3 || new Set(options.map(o => o.text)).size !== 3) throw Error('보기 누락 또는 중복');
+      const correct = options.findIndex(o => o.id === String(q.answerId ?? q.answer));
+      if (correct < 0) throw Error('정답 ID 오류');
+      if (!q.prompt?.trim() || !q.explanation?.trim()) throw Error('지문 또는 해설 누락');
+      const media = q.media ?? null;
+      if (media && !((typeof media.src === 'string' && /^(?:\.\/)?assets\/[\w\uAC00-\uD7A3./ -]+\.(?:png|jpe?g|webp)$/i.test(media.src) && !media.src.includes('..') && media.alt) || (Array.isArray(media.table) && media.table.length && media.table.every(Array.isArray)))) {
+        throw Error('그림 또는 표 형식 확인');
+      }
+      let diff = String(q.difficulty ?? '').trim();
+      if (!['하', '중', '상'].includes(diff)) diff = level <= 2 ? '하' : level <= 4 ? '중' : '상';
+      valid.push({
+        id, level, difficulty: diff, options, correct,
+        prompt: q.prompt, explanation: q.explanation,
+        concept: q.concept || '', unit: String(q.unit || '공통'),
+        media, misconceptions: q.misconceptions || {}
+      });
+      ids.add(id);
+    } catch (e) {
+      errors.push(`${j + 1}행 · ${e.message}`);
+    }
+  }
+  return { valid, errors, version: String(raw.version ?? raw.bankVersion ?? 'local') };
+}
+
+const hardScore = q => (DIFF_RANK[q.difficulty] ?? 1) * 10 + q.level;
+const available = () => bank.filter(q => !unit || unit === q.unit);
+const counts = () => { const a = available(); return BASE.map((_, i) => a.filter(q => q.level === i + 1).length); };
+const diffCounts = () => { const a = available(); return ['하', '중', '상'].map(d => a.filter(q => q.difficulty === d).length); };
+const source = () => !available().length ? '모의 퀴즈' : available().length >= TOTAL_QUIZZES ? '과학 퀴즈' : '혼합 연습';
+
+function setBank(data, label) {
+  const z = normalizeBank(data);
+  bank = z.valid; bankVersion = z.version; badRows = z.errors; unit = '';
+  bankStatus = `${label} · ${bank.length}문항`; bankError = '';
+  refresh();
+}
+
+function refresh() {
+  txt('bankLabel', source());
+  txt('best', getBest().score ? fmt(getBest().score) + '점' : '—');
+}
+
+async function loadQuizBank() {
+  let loaded = false;
+  if (location.protocol !== 'file:') {
+    try {
+      const res = await fetch(ASSETS.quizJson, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+      if (res.ok) {
+        setBank(await res.json(), 'assets/quiz.json');
+        loaded = true;
+      }
+    } catch {}
+  }
+  if (!loaded) {
+    try {
+      if (!window.ODYSSEY_QUIZ) await loadScript(ASSETS.quizJs);
+      if (window.ODYSSEY_QUIZ?.questions?.length) {
+        setBank(window.ODYSSEY_QUIZ, 'assets/quiz.js');
+        loaded = true;
+      }
+    } catch {}
+  }
+  if (!loaded) setBank(FALLBACK_QUIZ, '기본 예비 퀴즈');
+  refresh();
+}
+
+function exportBankJson() {
+  return {
+    version: bankVersion || 'science1-2022-v1',
+    questions: bank.map(q => ({
+      id: q.id, unit: q.unit, level: q.level, difficulty: q.difficulty, type: 'choice',
+      prompt: q.prompt, options: q.options, answerId: q.options[q.correct]?.id || '1',
+      explanation: q.explanation,
+      ...(q.concept ? { concept: q.concept } : {}),
+      ...(q.media ? { media: q.media } : {}),
+      ...(q.misconceptions && Object.keys(q.misconceptions).length ? { misconceptions: q.misconceptions } : {})
+    }))
+  };
+}
+
+function mockQuestion(i, level) {
+  const correct = (i + Math.floor(i / 3)) % 3;
+  const options = ['◆', '●', '▲']; options[correct] = '★';
+  if (i >= 8) {
+    const vals = [3, 4, 5]; vals[correct] = 7;
+    return { level, id: 'practice' + i, mock: true, prompt: '표에서 별을 가장 많이 모은 팀을 선택하세요.', media: { table: [['팀', '가', '나', '다'], ['별 개수', ...vals]] }, explanation: '별을 7개 모은 팀이 가장 많아요.', options: ['가 팀', '나 팀', '다 팀'].map((text, j) => ({ text, id: String(j + 1) })), correct };
+  }
+  return { level, id: 'practice' + i, mock: true, prompt: '별(★)이 있는 문을 선택하세요.', explanation: '왼쪽은 ①, 앞은 ②, 오른쪽은 ③입니다.', options: options.map((text, j) => ({ text, id: String(j + 1) })), correct };
+}
+
+function shuffle(a, R) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(R() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function prepareQuestion(q, stageLevel, R = Math.random) {
+  const order = [0, 1, 2]; shuffle(order, R);
+  const inv = []; order.forEach((oldIdx, newIdx) => { inv[oldIdx] = newIdx; });
+  const options = order.map(i => ({ ...q.options[i] }));
+  const correct = inv[q.correct], marks = ['①', '②', '③'];
+  const fixNums = s => s ? String(s).replace(/([①②③])([은는])?/g, (_, m, p) => {
+    const n = inv[marks.indexOf(m)], nm = marks[n];
+    return p ? nm + (n === 1 ? '는' : '은') : nm;
+  }) : s;
+  return { ...q, level: stageLevel || q.level, origLevel: q.level, options, correct, explanation: fixNums(q.explanation) };
+}
+
+function pickDiverse(list, need, R) {
+  const cand = shuffle(list.slice(), R), picked = [], usedUnits = new Set(), rest = [];
+  for (const item of cand) {
+    if (picked.length < need && !usedUnits.has(item.unit)) { picked.push(item); usedUnits.add(item.unit); }
+    else rest.push(item);
+  }
+  for (const item of rest) { if (picked.length >= need) break; picked.push(item); }
+  return shuffle(picked, R);
+}
+
+function deckOf(runSeed) {
+  const R = rand(runSeed), q = [], qPool = available(), used = new Set();
+  const stagePreds = [
+    x => x.difficulty === '하' && x.level <= 2,
+    x => x.difficulty === '하' && x.level >= 3,
+    x => x.difficulty === '중' && x.level <= 4,
+    x => x.difficulty === '중' && x.level >= 5,
+    x => x.difficulty === '상' && x.level <= 5,
+    x => x.difficulty === '상' && x.level >= 6
+  ];
+  for (let s = 1; s <= 6; s++) {
+    const primary = qPool.filter(x => !used.has(x.id) && stagePreds[s - 1](x));
+    const chosen = pickDiverse(primary, QUIZ_PER_WORLD, R);
+    chosen.forEach(x => used.add(x.id));
+    if (chosen.length < QUIZ_PER_WORLD) {
+      const target = STAGE_TARGET[s - 1];
+      const fallback = qPool.filter(x => !used.has(x.id));
+      shuffle(fallback, R);
+      fallback.sort((a, b) => Math.abs(hardScore(a) - target) - Math.abs(hardScore(b) - target));
+      for (const x of fallback) { if (chosen.length >= QUIZ_PER_WORLD) break; chosen.push(x); used.add(x.id); }
+    }
+    for (let k = 0; k < QUIZ_PER_WORLD; k++) q.push(chosen[k] ? prepareQuestion(chosen[k], s, R) : mockQuestion(q.length, s));
+  }
+  return q;
+}
+
+function extraQuestion() {
+  const unseen = q => !(result?.answers || []).some(a => q.id === a.q.id) && !run.seen.has(q.id);
+  let qPool = available().filter(q => q.difficulty === '상' && unseen(q));
+  if (!qPool.length) qPool = available().filter(q => q.level >= 5 && unseen(q));
+  if (!qPool.length) qPool = available().filter(unseen);
+  if (qPool.length) return prepareQuestion(qPool[Math.floor(Math.random() * qPool.length)], 6);
+  let q = (result?.answers || []).filter(a => !a.hit && !a.q.mock).map(a => a.q);
+  if (!q.length) q = available().filter(x => x.difficulty === '상' || x.level >= 5);
+  if (!q.length) q = available();
+  return q.length ? { ...prepareQuestion(q[Math.floor(Math.random() * q.length)], 6), repeat: true } : mockQuestion(run.answers.length + TOTAL_QUIZZES, 6);
+}
+
+const points = (level, elapsed, total, ok) => (ok && Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= total) ? Math.round(BASE[level - 1] * (1 - 0.5 * elapsed / total)) : 0;
+
+const memStore = {};
+const recordKey = () => [RULE, hashStr(JSON.stringify(available())), unit, limits.join('-')].join('_');
+function getBest() {
+  const k = recordKey();
+  try { return JSON.parse(localStorage.getItem(k)) || memStore[k] || { score: 0 }; }
+  catch { return memStore[k] || { score: 0 }; }
+}
+const recordStore = {
+  startRun(name, extra = false) { return newRun(name, extra); },
+  getQuestion(r, i) { return r.extra ? extraQuestion() : r.deck[i]; },
+  answer(q, selected, elapsed, limit) { const hit = selected === q.correct; return { hit, points: points(q.level, elapsed, limit, hit) }; },
+  getBest() { return getBest(); },
+  finish(record, best, diff) {
+    const k = recordKey();
+    if (diff > 0) memStore[k] = record;
+    try { localStorage.setItem(k, JSON.stringify(diff > 0 ? record : best)); return '이 기기 최고 기록 저장됨'; }
+    catch { return '기기 저장 제한 · 현재 창에서만 유지'; }
+  }
+};
+
+function scoreOf(r) {
+  const counted = r.extra ? r.gems : Math.min(GEM_CAP, r.gems);
+  const road = Math.floor(r.d) + 10 * counted + 100 * r.clean;
+  return { road, science: r.science, total: road + r.science };
+}
+
+// ============================================================================
+// 10. CORE GAMEPLAY, PHYSICS & COLLISION
+// ============================================================================
+function newRun(name, extra = false) {
+  const runSeed = newRunSeed();
+  const quizSeed = ((runSeed ^ (Date.now() & 0xffffffff)) >>> 0) || 1;
+  return {
+    name, courseSeed: runSeed, deck: deckOf(quizSeed),
+    runId: globalThis.crypto?.randomUUID?.() || (String(Date.now()) + '-' + Math.random()),
+    d: extra ? TOTAL_DIST : 0, gate: extra ? TOTAL_DIST + 175 : 175,
+    builtTo: extra ? TOTAL_DIST + 500 : TOTAL_DIST, extra,
+    x: 0, target: 0, from: 0, lt: 1, y: 0, vy: 0, groundY: 0, fastFall: false,
+    jet: 0, pogo: 0, chaser: 0, stumbleAnim: 0, shake: 0, slide: 0, inv: 0,
+    dirty: false, power: 0, protect: false, charges: 0, gems: 0, clean: 0, streak: 0,
+    answers: [], science: 0, ft: 0, life: 0, pauses: 0, sections: [], crystalIds: [],
+    taps: 0, mode: source(), seen: new Set(), buffer: null, trainWarn: 0
+  };
+}
+
+function start(extra = false) {
+  const name = $('nickname').value.trim();
+  if (!ready || !name) { txt('msg', '이름을 입력해 주세요.'); $('nickname').focus(); return; }
+  unlock();
+  document.activeElement?.blur();
+  hidePanel();
+  parked = null; test = dev; activeQuiz = null; worldID = -1;
+  camLift = 0; tunnelBlend = 0; tunnelCam = 0; clearTransition();
+  curveU.uX.value = 0; curveU.uY.value = -4.2;
+
+  run = recordStore.startRun(name, extra);
+  if (!extra) result = null;
+  courseSeed = run.courseSeed;
+  course = buildCourse(run.d, extra ? 2 : TOTAL_QUIZZES, courseSeed, extra);
+  for (let i = 0; i < sparks.length; i++) sparks[i].visible = false;
+  for (let i = 0; i < sparkles.length; i++) sparkles[i].visible = false;
+  crysPop = 0; $('crys').classList.remove('pop');
+
+  mode = 'count'; stateTime = 0; toastTime = 0; held.clear(); swipe = null;
+  show('toast', false); show('home', false); show('cosmos', false); show('quiz', false);
+  show('vignette'); show('hud'); show('counter'); show('control'); show('tip', false); show('fx', false);
+  syncBgm(!extra);
+
+  $('app').classList.remove('ask');
+  txt('category', dev ? '개발용' : run.extra ? '연장 연습' : run.mode === '과학 퀴즈' ? '기기 연습' : '테스트 점수');
+  txt('counter', '3');
+  beep(440);
+  draw(0);
+  hud();
+  last = performance.now(); acc = 0;
+}
+
+function triggerJetpack(r) {
+  const endDist = Math.min(r.gate - 14, r.extra ? Infinity : TOTAL_DIST - 15);
+  if (endDist - r.d < 24) return;
+  r.jet = Math.min(5.5, (endDist - r.d) / Math.max(12, difficulty(r.d, r.life, r.extra).speed));
+  r.pogo = 0; r.slide = 0; r.fastFall = false; r.vy = 0;
+  const span = Math.min(72, endDist - r.d - 10);
+  let sw = 0;
+  for (let off = 8; off < span; off += 2.6) {
+    const l = Math.floor(off / 14) % 3 - 1;
+    course.gems.push({ at: r.d + off, l, y: JET_Y, used: false });
+    if (sw++ % 3 === 0) course.gems.push({ at: r.d + off, l: l === 0 ? 1 : 0, y: JET_Y, used: false });
+  }
+  course.gems.sort((a, b) => a.at - b.at);
+  course.gemHead = 0;
+  chime([523, 659, 784, 1046]); flash('#4bf8ff'); notify('3층 제트팩 비행! 공중 결정 수확', 1.5);
+}
+
+function triggerPogo(r) {
+  r.vy = 13.8; r.pogo = 1.65; r.slide = 0; r.fastFall = false;
+  for (const l of [-1, 0, 1]) addGemArc(course.gems, r.d + 11, l, 3.9, 1.35);
+  course.gems.sort((a, b) => a.at - b.at);
+  course.gemHead = 0;
+  chime([440, 660, 880]); flash('#6bff9b'); notify('포고 스틱 고공 도약!', 1.1);
+}
+
+function crash(reason, fatal = false) {
+  const r = run;
+  if (r.inv > 0 || mode !== 'running') return;
+  if (r.protect && r.power > 0) { r.protect = false; r.inv = 0.75; notify('펄스 방어!', 0.9); flash('#51ffff'); beep(720, 0.14); return; }
+  r.dirty = true; r.shake = 0.34; r.stumbleAnim = 0.38;
+  if (fatal) { gameOver(reason || '위험 이동체 충돌!'); return; }
+  if (r.chaser > 0) { gameOver((reason || '장애물 충돌!') + ' · 연속 2회 충돌'); return; }
+  r.chaser = 6.5; r.inv = 1.25;
+  flash('#ff5268'); beep(143, 0.22, 'triangle');
+  notify((reason || '충돌!') + ' · 6.5초 내 재충돌 시 게임오버!', 1.6);
+}
+
+function stumble(reason) {
+  const r = run;
+  if (r.inv > 0 || mode !== 'running') return;
+  if (r.protect && r.power > 0) { r.protect = false; r.inv = 0.75; notify('펄스 방어!', 0.9); flash('#51ffff'); beep(720, 0.14); return; }
+  r.dirty = true; r.stumbleAnim = 0.42; r.shake = 0.18;
+  if (r.chaser > 0) { gameOver('추격 드론에 잡힘! · 연속 2회 충돌'); return; }
+  r.chaser = 6.5; r.inv = 0.6;
+  flash('#ffbe42'); beep(195, 0.16, 'triangle');
+  notify(reason + ' · 6.5초 생존 시 안전 복구', 1.4);
+}
+
+function supportHeight(r) {
+  let sy = 0;
+  const check = a => {
+    if (a.cleared) return;
+    if (a.kind !== 'train' && a.kind !== 'ramp' && a.kind !== 'mtrain') return;
+    const len = a.len || 12;
+    if (r.d < a.at - 0.35 || r.d > a.at + len + 0.2 || Math.abs(r.x - lane(a.l)) >= 0.98) return;
+    if (a.kind === 'ramp') {
+      const surf = clamp((r.d - a.at) / 4.5, 0, 1) * TRAIN_H;
+      if (r.y >= surf - 0.68) sy = Math.max(sy, surf);
+    } else if (r.y >= TRAIN_H - 0.58) {
+      sy = Math.max(sy, TRAIN_H);
+    }
+  };
+  const statics = course.statics;
+  for (let i = course.obsHead; i < statics.length; i++) {
+    const a = statics[i];
+    if (a.at > r.d + 1.5) break;
+    check(a);
+  }
+  const movers = course.movers;
+  for (let i = 0; i < movers.length; i++) check(movers[i]);
+  return sy;
+}
+
+function step(dt) {
+  const r = run, prev = r.d, end = r.extra ? Infinity : TOTAL_DIST;
+  const df = difficulty(prev, r.life, r.extra), spd = df.speed;
+  r.d = Math.min(r.gate, end, r.d + dt * spd);
+  r.life += dt;
+
+  const prevX = r.x;
+  if (r.lt < 1) {
+    r.lt = Math.min(1, r.lt + dt / 0.18);
+    r.x = mix(r.from, r.target, r.lt * r.lt * (3 - 2 * r.lt));
+    if (r.lt >= 1 && r.buffer) {
+      const b = r.buffer; r.buffer = null;
+      if (b.until >= r.life) move(b.dir);
+    }
+  }
+
+  r.slide = Math.max(0, r.slide - dt);
+  r.inv = Math.max(0, r.inv - dt);
+  r.stumbleAnim = Math.max(0, r.stumbleAnim - dt);
+  r.shake = Math.max(0, r.shake - dt);
+  r.trainWarn = Math.max(0, r.trainWarn - dt);
+  r.power = Math.max(0, r.power - r.d + prev);
+  if (r.chaser > 0) {
+    r.chaser = Math.max(0, r.chaser - dt);
+    if (r.chaser === 0) notify('추격 해제! 안전 복구', 1);
+  }
+
+  const wNow = r.extra ? 6 : Math.min(5, Math.floor(r.d / WORLD_LEN));
+  const tm = WORLD_THEME[wNow];
+
+  // Advance oncoming movers & play world-themed warning horn
+  const movers = course.movers;
+  for (let i = 0; i < movers.length; i++) {
+    const a = movers[i];
+    if (a.cleared) continue;
+    if (!a.active && r.d >= a.triggerAt) a.active = true;
+    if (a.active && a.at > a.minAt) a.at -= a.speed * dt;
+    if (!a.warned && a.at - r.d <= 52 && a.at - r.d > 10) {
+      a.warned = true; r.trainWarn = 1.8;
+      const h = tm.horn;
+      beep(h[0], 0.16, h[2], 0, 0.034); beep(h[1], 0.22, h[2], 0.12, 0.034);
+    }
+  }
+
+  // Advance sliding heads
+  const statics = course.statics;
+  while (course.obsHead < statics.length && statics[course.obsHead].at + 16 < r.d - 8) course.obsHead++;
+  const gems = course.gems;
+  while (course.gemHead < gems.length && gems[course.gemHead].at < r.d - 3) course.gemHead++;
+
+  // Vertical 3-layer physics
+  const sy = supportHeight(r);
+  r.groundY = sy;
+  if (r.jet > 0) {
+    const wasJet = r.jet;
+    r.jet = Math.max(0, r.jet - dt);
+    r.y = mix(r.y, JET_Y, Math.min(1, dt * 7)); r.vy = 0; r.slide = 0;
+    if (r.jet <= 1.6) {
+      for (let i = course.obsHead; i < statics.length; i++) {
+        const a = statics[i];
+        if (a.at > r.d + 46) break;
+        if (!a.cleared && a.at >= r.d + 4) a.cleared = true;
+      }
+      for (let i = 0; i < movers.length; i++) {
+        const a = movers[i];
+        if (!a.cleared && a.at >= r.d + 4 && a.at <= r.d + 46) a.cleared = true;
+      }
+    }
+    if (wasJet > 0 && r.jet === 0) { r.inv = Math.max(r.inv, 1.3); notify('착지 안전 보정!', 0.9); }
+  } else {
+    if (r.pogo > 0) r.pogo = Math.max(0, r.pogo - dt);
+    const sr = clamp(spd / 10, 1, 2.2), ts = 1 + (sr - 1) * 0.32, g = r.pogo > 0 ? 17.5 : 22.8 * ts * ts;
+    if (r.y > sy || r.vy > 0) {
+      r.vy -= g * dt; r.y += r.vy * dt;
+      if (r.y <= sy && r.vy <= 0) {
+        r.y = sy; r.vy = 0; r.pogo = 0;
+        if (r.fastFall) { r.fastFall = false; r.slide = 0.65; beep(230, 0.12); }
+      }
+    } else {
+      r.y = sy; r.vy = 0; r.pogo = 0;
+    }
+  }
+
+  // Pickups
+  const items = course.items;
+  for (let i = 0; i < items.length; i++) {
+    const p = items[i];
+    if (p.used || Math.abs(p.at - r.d) > 1.2) continue;
+    if (Math.abs(r.x - lane(p.l)) < 1.05 && Math.abs((r.y + 0.9) - (p.y || 1.25)) < 1.4) {
+      p.used = true;
+      sparkleFx(lane(p.l), r.y + 1.05, -0.2, p.kind === 'jetpack' ? 0x4bf8ff : 0x6bff9b, true);
+      if (p.kind === 'jetpack') triggerJetpack(r);
+      else if (p.kind === 'pogo') triggerPogo(r);
+    }
+  }
+
+  // Crystals (sliding window)
+  for (let i = course.gemHead; i < gems.length; i++) {
+    const g = gems[i];
+    if (g.at - r.d > 1.4) break;
+    if (g.used || g.at < r.d - 0.95) continue;
+    const gy = g.y ?? 1.04;
+    if (r.power > 0 || (Math.abs(r.x - lane(g.l)) < 0.96 && Math.abs((r.y + 0.92) - gy) < 1.25)) {
+      g.used = true;
+      if (r.extra || r.gems < GEM_CAP) {
+        r.gems++;
+        if (!r.extra) r.crystalIds.push(Math.round(g.at * 10) / 10);
+      }
+      beep(810 + (r.gems % 5) * 53, 0.075, 'sine', 0, 0.025);
+      sparkleFx(lane(g.l), gy, -0.25, 0x6ef7ff, false);
+      crysPop = 0.13; $('crys').classList.add('pop');
+    }
+  }
+
+  // Collisions (ignored while flying on 3F Jetpack)
+  if (r.jet <= 0) {
+    const testObs = a => {
+      if (a.cleared) return false;
+      const len = a.len || 1;
+      if (a.kind === 'divider') {
+        if (r.d >= a.at - 0.25 && r.d <= a.at + len + 0.15 && r.y < 0.95 && r.lt < 1) {
+          const dx = lane(a.l);
+          if ((prevX - dx) * (r.x - dx) <= 0 || ((r.from - dx) * (r.target - dx) < 0 && Math.abs(r.x - dx) < 0.45)) {
+            r.target = r.from; r.from = r.x; r.lt = 0.45;
+            stumble(tm.divider + '에 스침!');
+            if (mode === 'result') return true;
+          }
+        }
+        return false;
+      }
+      if (a.kind === 'train' || a.kind === 'ramp' || a.kind === 'mtrain') {
+        if (r.d < a.at - 0.45 || r.d > a.at + len + 0.12 || Math.abs(r.x - lane(a.l)) >= 1.02) return false;
+        if (a.kind === 'ramp') {
+          const surf = clamp((r.d - a.at) / 4.5, 0, 1) * TRAIN_H;
+          if (r.y >= surf - 0.68) return false;
+          r.target = r.from; r.from = r.x; r.lt = 0.45;
+          stumble('경사로 측면에 스침!');
+          return mode === 'result';
+        }
+        if (r.y >= TRAIN_H - 0.58) return false;
+        if (r.lt < 1 && Math.abs(r.from - lane(a.l)) > 1.2 && r.d > a.at + 0.55) {
+          r.target = r.from; r.from = r.x; r.lt = 0.45;
+          stumble((a.kind === 'mtrain' ? tm.mover : tm.deckShort) + ' 측면에 스침!');
+          return mode === 'result';
+        }
+        if (!a.hit) {
+          a.hit = true;
+          crash(a.kind === 'mtrain' ? tm.mover + ' 정면 충돌!' : tm.deckShort + ' 정면 충돌!', a.kind === 'mtrain');
+          return mode === 'result';
+        }
+        return false;
+      }
+      if (a.hit || Math.abs(a.at - r.d) > 0.58 || Math.abs(r.x - lane(a.l)) > (a.kind === 'pillar' ? 0.68 : 1.02)) return false;
+      if (a.kind === 'low' && r.y >= 0.52) return false;
+      if (a.kind === 'high' && ((r.y < 0.3 && r.slide > 0) || r.y >= 2.15)) return false;
+      if (a.kind === 'wall' && r.y >= 2.35) return false;
+      if (a.kind === 'pillar' && r.y >= 3.05) return false;
+      if (a.kind === 'arch' && r.y >= 3.35) return false;
+      a.hit = true;
+      if (a.kind === 'pillar' && r.lt < 1 && Math.abs(r.from - lane(a.l)) > 1.2) {
+        r.target = r.from; r.from = r.x; r.lt = 0.45;
+        stumble('기둥에 스침!');
+        return mode === 'result';
+      }
+      crash(a.kind === 'arch' ? tm.arch : a.kind === 'pillar' ? '기둥 충돌!' : '장애물 충돌!');
+      return mode === 'result';
+    };
+
+    for (let i = course.obsHead; i < statics.length; i++) {
+      if (statics[i].at > r.d + 2) break;
+      if (testObs(statics[i])) return;
+    }
+    for (let i = 0; i < movers.length; i++) {
+      if (testObs(movers[i])) return;
+    }
+  }
+
+  if (Math.floor(prev / 250) !== Math.floor(r.d / 250)) {
+    if (!r.extra) r.sections.push(!r.dirty);
+    if (!r.dirty) { r.clean++; notify('무충돌 +100', 1); beep(830); }
+    r.dirty = false;
+    if (r.extra && r.d + 150 >= r.builtTo) {
+      const next = buildCourse(r.builtTo, 2, courseSeed, true);
+      const keptObs = course.obs.filter(o => o.at + (o.len || 1) >= r.d - 20).concat(next.obs);
+      const statics2 = [], movers2 = [];
+      for (const o of keptObs) (o.kind === 'mtrain' ? movers2 : statics2).push(o);
+      course = {
+        obs: keptObs, statics: statics2, movers: movers2,
+        gems: course.gems.filter(g => g.at >= r.d - 20).concat(next.gems),
+        items: course.items.filter(p => p.at >= r.d - 20).concat(next.items),
+        obsHead: 0, gemHead: 0
+      };
+      r.builtTo += 500;
+    }
+  }
+
+  if (r.d === end) { finish(); return; }
+  if (r.d >= r.gate) enterGate();
+}
+
+function move(dir) {
+  if (parked || mode !== 'running') return;
+  const r = run, spd = difficulty(r.d, r.life, r.extra).speed;
+  const sr = clamp(spd / 10, 1, 2.2), ts = 1 + (sr - 1) * 0.32;
+  if (dir === 'left' || dir === 'right') {
+    if (r.lt < 1) { r.buffer = { dir, until: r.life + 0.12 }; return; }
+    const x = clamp(r.target + (dir === 'right' ? 2.4 : -2.4), -2.4, 2.4);
+    if (r.x !== x) { r.from = r.x; r.target = x; r.lt = 0; beep(260, 0.08, 'sine', 0, 0.022); }
+  } else if (dir === 'up' && r.jet <= 0 && r.y <= r.groundY + 0.08 && r.vy <= 0) {
+    r.slide = 0; r.fastFall = false; r.vy = 8.75 * ts; beep(494, 0.14);
+  } else if (dir === 'down' && r.jet <= 0) {
+    if (r.y > r.groundY + 0.1 && r.pogo <= 0) { r.vy = -24; r.fastFall = true; beep(210, 0.09); }
+    else if (r.slide <= 0) { r.slide = 0.65; beep(230, 0.12); }
+  } else if (dir === 'pulse') {
+    if (r.power > 0) return;
+    if (!r.charges) { notify('퀴즈를 맞히면 펄스가 충전돼요', 1); return; }
+    r.power = 50; r.protect = true; r.charges--;
+    chime([392, 523, 784]); flash('#34fff2'); notify('50m 자동 수집 · 1회 방어');
+  }
+}
+
+// ============================================================================
+// 11. HUD, QUIZ FLOW & RESULT / FIREBASE LEADERBOARD
+// ============================================================================
+const stepBars = [];
+let lastStepPct = [-1, -1, -1, -1, -1, -1], lastBadgeHtml = '';
+
+function hud() {
+  const r = run;
+  txt('score', fmt(scoreOf(r).total - (r.extra ? TOTAL_DIST : 0)));
+  txt('gems', fmt(r.gems) + '개');
+  txt('distance', (r.extra ? '+' : '') + fmt(Math.floor(r.d - (r.extra ? TOTAL_DIST : 0))) + ' m');
+  txt('countQuiz', (r.extra ? '연장 연습' : r.mode) + ' ' + r.answers.length + (r.extra ? '' : '/' + TOTAL_QUIZZES));
+  txt('next', (mode === 'running' || mode === 'count')
+    ? ((r.gate > TOTAL_DIST && !r.extra ? '결승 ' + Math.ceil(TOTAL_DIST - r.d) : '게이트 ' + Math.ceil(r.gate - r.d)) + ' m')
+    : '과학 게이트');
+
+  show('steps', !r.extra);
+  if (!r.extra) {
+    for (let i = 0; i < 6; i++) {
+      const pct = Math.round(clamp((Math.min(r.d, TOTAL_DIST) - i * WORLD_LEN) / (WORLD_LEN / 100), 0, 100));
+      if (lastStepPct[i] !== pct) {
+        lastStepPct[i] = pct;
+        stepBars[i].style.width = pct + '%';
+      }
+    }
+  }
+
+  txt('charge', r.power > 0 ? Math.ceil(r.power) + 'm ' + (r.protect ? '◆' : '') : (r.charges + ' / 2'));
+  $('pulse').classList.toggle('lit', r.charges > 0 || r.power > 0);
+
+  const wNow = r.extra ? 6 : Math.min(5, Math.floor(r.d / WORLD_LEN));
+  const tm = WORLD_THEME[wNow], badges = [];
+  if (mode === 'running') {
+    if (r.jet > 0) badges.push(`<span class="badge">3F 제트팩 ${r.jet.toFixed(1)}초</span>`);
+    else if (r.pogo > 0) badges.push('<span class="badge">포고 도약</span>');
+    else if (r.groundY > 1.5) badges.push(`<span class="badge">${tm.deck}</span>`);
+    if (r.chaser > 0) badges.push(`<span class="badge warn">추격 드론 ${r.chaser.toFixed(1)}초</span>`);
+    if (r.trainWarn > 0) badges.push(`<span class="badge danger">${tm.warn}</span>`);
+  }
+  const badgeHtml = badges.join('');
+  show('fx', badges.length > 0);
+  if (lastBadgeHtml !== badgeHtml) { lastBadgeHtml = badgeHtml; $('fx').innerHTML = badgeHtml; }
+
+  const v = r.d;
+  const tip = v < 18 ? '← →  옆으로 밀어 결정을 모아요'
+    : v < 36 ? '↑  점프　 ↓  슬라이딩(공중 ↓ 빠른 착지)'
+    : v < 56 ? '노란 턱은 ↑ 점프 · 코인 아크를 따라가세요'
+    : v < 76 ? '보라색 문은 ↓ 슬라이딩'
+    : v < 120 ? '경사로를 타고 2층 캡슐 위로 올라가세요!'
+    : r.gate - v <= 30 ? '퀴즈 준비!　← ①　↑ ②　→ ③'
+    : v > TOTAL_DIST - 75 && !r.extra ? '귀환선까지 ' + Math.ceil(TOTAL_DIST - v) + ' m'
+    : r.charges > 0 && v < 245 && r.power <= 0 ? '펄스 버튼이나 Space로 결정 자동 수집' : '';
+  show('tip', !!tip && mode === 'running' && badges.length === 0 && bannerTime <= 0);
+  if (tip) txt('tip', tip);
+}
+
+function enterGate() {
+  const r = run, q = recordStore.getQuestion(r, r.answers.length);
+  r.seen.add(q.id); mode = 'quiz'; syncBgm(); acc = 0; swipe = null; r.buffer = null;
+  r.y = 0; r.vy = 0; r.groundY = 0; r.jet = 0; r.pogo = 0; r.fastFall = false;
+  r.stumbleAnim = 0; r.shake = 0; r.slide = 0; r.x = r.from = r.target = 0; r.lt = 1;
+  show('fx', false); clearTransition();
+
+  const a = activeQuiz = { q, t0: null, limit: limits[q.level - 1] * 1000, paused: 0, committed: false, applied: false };
+  show('control', false); show('tip', false); show('toast', false);
+  show('quiz'); show('feedback', false); show('cont', false);
+  $('app').classList.add('ask'); $('quiz').classList.remove('graded', 'cross');
+  txt('qn', `${q.mock ? '모의' : q.repeat ? '복습' : '과학'} ${r.answers.length + 1}${r.extra ? '' : '/' + TOTAL_QUIZZES} · ${q.level}단계${q.difficulty ? ' (' + q.difficulty + ')' : ''}`);
+  txt('maxp', fmt(BASE[q.level - 1]) + '점');
+  txt('prompt', q.prompt);
+  $('choices').replaceChildren(); $('media').replaceChildren(); $('readzone').scrollTop = 0;
+
+  q.options.forEach((o, i) => {
+    const el = document.createElement('button');
+    el.className = 'choice';
+    el.style.setProperty('--t', ['#ff8b95', '#6ef7ff', '#ffdf6e'][i]);
+    el.innerHTML = '<b>' + icon(['left', 'up', 'right'][i]) + ['①', '②', '③'][i] + '</b><span></span>';
+    el.lastChild.textContent = o.text;
+    el.onpointerdown = e => { if (e.isPrimary) el.pressTime = performance.now(); };
+    el.onclick = e => answer(i, e.detail && el.pressTime >= a.t0 ? el.pressTime : performance.now());
+    $('choices').append(el);
+  });
+
+  const begin = () => requestAnimationFrame(() => {
+    if (activeQuiz !== a || mode !== 'quiz') return;
+    a.ready = true;
+    if (!parked) a.t0 = performance.now();
+    beep(760);
+  });
+
+  if (q.media?.src) {
+    const img = new Image(); img.alt = q.media.alt;
+    let ended = false;
+    const done = ok => { if (ended || a !== activeQuiz) return; ended = true; if (!ok) { $('media').textContent = q.media.alt; test = true; } begin(); };
+    img.onload = () => done(true); img.onerror = () => done(false);
+    $('media').append(img); img.src = q.media.src; setTimeout(() => done(false), 4500);
+  } else {
+    if (q.media?.table) {
+      const tab = document.createElement('table');
+      for (const row of q.media.table) {
+        const tr = tab.insertRow();
+        for (const item of row) tr.insertCell().textContent = item;
+      }
+      $('media').append(tab);
+    }
+    begin();
+  }
+  timer(0);
+}
+
+function timer(elapsed) {
+  const a = activeQuiz, rem = Math.max(0, a.limit - elapsed);
+  txt('clock', (Math.ceil(rem / 100) / 10).toFixed(1) + '초');
+  $('bar').style.transform = `scaleX(${rem / a.limit})`;
+  $('bar').style.background = rem <= 3000 ? '#ffbb51' : '';
+}
+
+function answer(i, now) {
+  const a = activeQuiz;
+  if (parked || mode !== 'quiz' || !a || a.t0 == null || a.committed) return;
+  const elapsed = Math.max(0, now - a.t0);
+  if (elapsed > a.limit) i = -1;
+  a.committed = true; a.selected = i;
+  Object.assign(a, recordStore.answer(a.q, i, elapsed, a.limit));
+  a.elapsed = i < 0 ? null : elapsed;
+  a.bonus = a.hit && run.streak > 0 ? 100 : 0;
+
+  mode = 'feed'; run.ft = 0;
+  $('quiz').classList.add('graded', 'cross');
+  [...$('choices').children].forEach((btn, j) => {
+    btn.classList.add(j === a.q.correct ? 'correct' : j === i ? 'wrong' : 'dim');
+    btn.disabled = true;
+  });
+  show('feedback'); show('cont', false);
+  const verdict = a.hit ? '✓ 정답!' : i === -1 ? '시간 종료' : '✕ 오답';
+  txt('verdict', `${verdict}　${['①', '②', '③'][a.q.correct]} ${a.q.options[a.q.correct].text}`);
+  $('verdict').style.color = a.hit ? '#80ffce' : '#ffb1a6';
+  txt('award', ''); txt('reason', ''); $('feedback').scrollTop = 0; swipe = null; toastTime = 0;
+  if (a.hit) chime([659, 830, 988]);
+  else { beep(330, 0.21, 'triangle'); beep(247, 0.25, 'triangle', 0.1); }
+}
+
+function feedback(dt) {
+  const r = run, a = activeQuiz;
+  r.ft += dt;
+  if (r.ft >= 0.65 && !a.applied) {
+    a.applied = true;
+    $('quiz').classList.remove('cross');
+    const label = a.hit
+      ? `+${fmt(a.points)}점${a.bonus ? ' · 연속 +100' : ''} · ${r.charges === 2 ? '충전 완료' : '펄스 +1'}`
+      : `이번 문제 0점${r.streak ? ' · 연속 정답 종료' : ''}`;
+    txt('award', label);
+    r.answers.push(a); r.science += a.points + a.bonus; r.streak = a.hit ? r.streak + 1 : 0;
+    if (a.hit) { r.charges = Math.min(2, r.charges + 1); burst(0, 1.85, 1.35, 20); beep(1090); }
+  }
+  const expT = a.hit ? 1.05 : 1.4, btnT = a.hit ? 1.65 : 3.0;
+  if (r.ft >= expT && !a.explained) {
+    a.explained = true;
+    txt('reason', (!a.hit && a.selected >= 0 ? (a.q.misconceptions?.[a.q.options[a.selected].id] || '') + ' ' : '') + a.q.explanation);
+  }
+  if (r.ft >= btnT && !a.buttonShown) {
+    a.buttonShown = true; show('cont');
+    if ($('feedback').scrollHeight > $('feedback').clientHeight) $('feedback').scrollTop = $('feedback').scrollHeight;
+  }
+  if (r.ft >= 6 && server?.official && !r.extra && r.mode === '과학 퀴즈') resumeRoad();
+}
+
+function resumeRoad() {
+  if (mode !== 'feed' || !activeQuiz?.buttonShown || parked) return;
+  show('quiz', false); $('app').classList.remove('ask'); show('control');
+  activeQuiz = null; run.gate += 250; mode = 'running'; syncBgm();
+  acc = 0; swipe = null; feedTap = null; last = performance.now();
+}
+
+const button = (k, s, primary = false) => `<button id="${k}" class="${primary ? 'gold' : 'sub'}">${s}</button>`;
+
+function modal(title, inner, close = null) {
+  show('shade');
+  $('panel').innerHTML = `<h2 id="heading">${escapeHtml(title)}</h2>`
+    + (close ? `<button id="dismiss" class="round close" aria-label="닫기">${icon('close')}</button>` : '')
+    + inner;
+  if (close) document.getElementById('dismiss').onclick = close;
+  $('panel').scrollTop = 0;
+  $('panel').querySelector('button')?.focus({ preventScroll: true });
+}
+
+function hidePanel() {
+  show('shade', false);
+  $('panel').replaceChildren();
+}
+
+function home() {
+  mode = 'home'; parked = null; run = null; activeQuiz = null;
+  syncBgm(); hidePanel(); clearTransition(); $('app').classList.remove('ask');
+  for (const k of ['hud', 'vignette', 'quiz', 'toast']) show(k, false);
+  show('home'); show('cosmos');
+  if (cosmosDirty) renderCosmos();
+  refresh(); $('nickname').value = ''; txt('msg', '');
+}
+
+function volHtml() {
+  const bp = Math.round(bgmVol * 100), sp = Math.round(sfxVol * 100);
+  return `<div class="volbox"><label class="volrow"><span>배경음악</span><input id="bgmRange" type="range" min="0" max="100" step="5" value="${bp}"><b id="bgmPct">${bp}%</b></label><label class="volrow"><span>효과음</span><input id="sfxRange" type="range" min="0" max="100" step="5" value="${sp}"><b id="sfxPct">${sp}%</b></label></div>`;
+}
+
+function bindVol(onToggleSync) {
+  const br = document.getElementById('bgmRange'), sr = document.getElementById('sfxRange');
+  br.oninput = e => {
+    const v = Number(e.target.value); bgmVol = v / 100;
+    document.getElementById('bgmPct').textContent = v + '%';
+    if (v > 0 && !sounds) { sounds = true; if (onToggleSync) onToggleSync(); }
+    soundIcon(); saveAudio(); syncBgm();
+  };
+  sr.oninput = e => {
+    const v = Number(e.target.value); sfxVol = v / 100;
+    document.getElementById('sfxPct').textContent = v + '%';
+    if (v > 0 && !sounds) { sounds = true; if (onToggleSync) onToggleSync(); }
+    soundIcon(); saveAudio();
+  };
+  sr.onchange = () => { if (sounds && sfxVol > 0) { unlock(); beep(660, 0.09); } };
+}
+
+function pause() {
+  if (!run || parked || mode === 'result') return;
+  run.pauses++; parked = { at: performance.now(), mode };
+  syncBgm(); swipe = null; run.buffer = null;
+  $('quiz').style.visibility = 'hidden'; show('toast', false);
+  modal('잠시 쉬어가기',
+    `<p>${escapeHtml(run.name)} · ${Math.floor(run.d)} m　${fmt(scoreOf(run).total - (run.extra ? TOTAL_DIST : 0))}점</p>`
+    + volHtml()
+    + button('continue', '계속하기', true)
+    + button('audio', sounds ? '전체 소리 끄기' : '전체 소리 켜기')
+    + button('back', run.extra ? '연장 종료 · 본편 결과' : '처음으로')
+  );
+  bindVol(() => { document.getElementById('audio').textContent = sounds ? '전체 소리 끄기' : '전체 소리 켜기'; });
+  document.getElementById('continue').onclick = unpause;
+  document.getElementById('audio').onclick = () => { toggleSound(); document.getElementById('audio').textContent = sounds ? '전체 소리 끄기' : '전체 소리 켜기'; };
+  document.getElementById('back').onclick = () => {
+    if (run.extra) { unpause(); endExtra(); }
+    else {
+      modal('탐사를 종료할까요?', '<p>이번 탐사 기록은 저장되지 않습니다.</p>' + button('cancel', '계속하기', true) + button('leave', '종료하기'));
+      document.getElementById('leave').onclick = () => { unpause(); home(); };
+      document.getElementById('cancel').onclick = unpause;
+    }
+  };
+}
+
+function unpause() {
+  if (!parked) return;
+  const now = performance.now();
+  if (mode === 'quiz' && activeQuiz.ready) activeQuiz.t0 = activeQuiz.t0 == null ? now : activeQuiz.t0 + now - parked.at;
+  parked = null; syncBgm(); $('quiz').style.visibility = ''; hidePanel(); last = now; acc = 0; held.clear(); unlock();
+}
+
+function finalizeRun(isOver, reason = '') {
+  mode = 'result'; syncBgm(); clearTransition();
+  const r = run, score = scoreOf(r), best = recordStore.getBest(), correct = r.answers.filter(a => a.hit).length;
+  result = {
+    ...r, ...score, correct, previous: best.score, stored: '', extraSummary: null,
+    gameOver: isOver, overReason: isOver ? (reason || '충돌로 탐사 중단') : '',
+    distance: isOver ? Math.floor(r.d) : TOTAL_DIST,
+    fbSent: false, fbSending: false, fbStatus: ''
+  };
+  const record = { score: score.total, science: score.science, late: r.answers.slice(QUIZ_PER_WORLD * 4).filter(a => a.hit).length, clean: r.clean };
+  const diff = record.score - best.score || record.science - (best.science || 0) || record.late - (best.late || 0) || record.clean - (best.clean || 0);
+  result.stored = !test ? recordStore.finish(record, best, diff) : '테스트 기록 · 저장 제외';
+  if (isOver) {
+    flash('#ff3854');
+    beep(260, 0.18, 'sawtooth', 0, 0.055); beep(195, 0.22, 'sawtooth', 0.14, 0.055); beep(130, 0.34, 'sawtooth', 0.28, 0.06);
+  } else {
+    chime([392, 523, 659, 784, 1046]);
+  }
+  showResult();
+  if (!isOver && server && !test && r.mode === '과학 퀴즈') sendRun(result);
+}
+
+function gameOver(reason) {
+  if (mode === 'result') return;
+  if (run?.extra) { endExtra(reason); return; }
+  if (result) return;
+  finalizeRun(true, reason);
+}
+
+function finish() {
+  if (mode === 'result' || run.extra || result) return;
+  finalizeRun(false);
+}
+
+async function submitToFirebase(r) {
+  if (!r || r.fbSent || r.fbSending) return;
+  const dbUrl = (FIREBASE_CONFIG.databaseURL || '').trim().replace(/\/+$/, '');
+  const projId = (FIREBASE_CONFIG.projectId || '').trim();
+  const col = (FIREBASE_CONFIG.collection || 'records').trim() || 'records';
+  const setStatus = (msg, done = false) => {
+    r.fbStatus = msg;
+    if (result === r) {
+      const mEl = document.getElementById('fbMsg'), bEl = document.getElementById('submitRecord');
+      if (mEl) mEl.textContent = msg;
+      if (bEl) { bEl.disabled = done || r.fbSending; if (done) bEl.textContent = '✓ 기록 등록 완료'; }
+    }
+  };
+  if (!dbUrl && !projId) { setStatus('Firebase 설정이 필요합니다 (index.html 상단 FIREBASE_CONFIG 입력)'); return; }
+  r.fbSending = true; setStatus('Firebase 서버로 기록 전송 중...');
+  const payload = {
+    runId: r.runId, name: r.name, score: r.total, roadScore: r.road, quizScore: r.science,
+    distance: r.distance ?? Math.floor(r.d), crystals: r.gems,
+    quizCorrect: r.correct, quizTotal: r.answers.length, cleanSections: r.clean,
+    cleared: !r.gameOver, reason: r.gameOver ? (r.overReason || '게임 오버') : '완주',
+    mode: r.mode, bankVersion, createdAt: new Date().toISOString()
+  };
+  try {
+    let res;
+    if (dbUrl) {
+      res = await fetch(`${dbUrl}/${encodeURIComponent(col)}.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) });
+    } else {
+      const toField = v => typeof v === 'boolean' ? { booleanValue: v } : typeof v === 'number' ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v }) : { stringValue: String(v) };
+      const fields = {}; for (const [k, v] of Object.entries(payload)) fields[k] = toField(v);
+      res = await fetch(`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projId)}/databases/(default)/documents/${encodeURIComponent(col)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }), signal: AbortSignal.timeout(8000) });
+    }
+    if (!res.ok) throw Error('HTTP ' + res.status);
+    r.fbSent = true; r.fbSending = false;
+    setStatus(`✓ ${r.name}님의 기록이 서버에 저장되었습니다!`, true);
+    chime([523, 659, 784]);
+  } catch (err) {
+    r.fbSending = false;
+    setStatus(`전송 실패 (${err?.message || '네트워크 오류'}) · 다시 눌러 재시도하세요`);
+  }
+}
+
+async function sendRun(r) {
+  const sync = s => { r.stored = s; const el = document.getElementById('saved'); if (result === r && el) el.textContent = s; };
+  if (r.sending) return;
+  r.sending = true; sync('서버 전송 중');
+  const retryEl = document.getElementById('retrySend');
+  if (retryEl) retryEl.hidden = true;
+  try {
+    const reply = await server.finish({
+      runId: r.runId, name: r.name, bankVersion, rulesVersion: RULE, courseSeed: r.courseSeed,
+      distance: TOTAL_DIST, crystals: r.gems, crystalIds: r.crystalIds, clean: r.sections,
+      activeRunMs: Math.round(r.life * 1000), pauseCount: r.pauses, total: r.total,
+      answers: r.answers.map(a => ({ id: a.q.id, optionId: a.q.options[a.selected]?.id ?? null, elapsedMs: a.elapsed, limitMs: a.limit }))
+    });
+    if (reply?.ok !== true) throw Error();
+    sync('서버 등록 완료');
+  } catch {
+    sync('전송 대기 · 다시 시도');
+    const re = document.getElementById('retrySend');
+    if (result === r && re) re.hidden = false;
+  } finally {
+    r.sending = false;
+  }
+}
+
+function endExtra(reason = '') {
+  result.extraSummary = `연장 ${fmt(Math.floor(run.d - TOTAL_DIST))}m · ${run.answers.filter(a => a.hit).length}문제 정답${reason ? ' · ' + reason : ''}`;
+  mode = 'result'; activeQuiz = null; syncBgm(); clearTransition(); showResult();
+}
+
+async function showRanking(backFn = hidePanel) {
+  const dbUrl = (FIREBASE_CONFIG.databaseURL || '').trim().replace(/\/+$/, '');
+  const col = (FIREBASE_CONFIG.collection || 'records').trim() || 'records';
+  const render = body => {
+    modal('TOP 10 랭킹', body + button('rankRefresh', '새로고침') + button('rankClose', backFn === hidePanel ? '닫기' : '결과로 돌아가기', true), backFn);
+    document.getElementById('rankRefresh').onclick = () => showRanking(backFn);
+    document.getElementById('rankClose').onclick = backFn;
+  };
+  if (!dbUrl) { render('<p class="center">Firebase databaseURL 설정이 필요합니다.</p>'); return; }
+  render('<p class="center sm">서버에서 랭킹을 불러오는 중...</p>');
+  try {
+    const res = await fetch(`${dbUrl}/${encodeURIComponent(col)}.json`, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw Error('HTTP ' + res.status);
+    const raw = await res.json();
+    const rows = raw && typeof raw === 'object' ? Object.values(raw).filter(x => x && typeof x.score === 'number') : [];
+    rows.sort((a, b) => (b.score - a.score) || ((b.distance || 0) - (a.distance || 0)) || ((b.quizCorrect || 0) - (a.quizCorrect || 0)));
+    const top = rows.slice(0, 10);
+    if (!top.length) { render('<p class="center">아직 등록된 기록이 없어요.<br>첫 번째 탐사 기록을 남겨보세요!</p>'); return; }
+    const medals = ['🥇', '🥈', '🥉'];
+    const listHtml = `<p class="center sm">총 ${fmt(rows.length)}개 기록 중 상위 ${top.length}명</p><div class="ranklist">` + top.map((item, i) => {
+      const cls = i < 3 ? ' top' + (i + 1) : '';
+      const badge = item.cleared ? '완주' : fmt(Math.floor(item.distance || 0)) + 'm';
+      const qinfo = Number.isFinite(item.quizCorrect) ? ` · 퀴즈 ${item.quizCorrect}/${item.quizTotal || TOTAL_QUIZZES}` : '';
+      return `<div class="rankitem${cls}"><div class="ranknum">${medals[i] || (i + 1)}</div><div class="rankmeta"><div class="rankname">${escapeHtml(item.name || '익명')}</div><div class="ranksub">${badge}${qinfo}</div></div><div class="rankscore">${fmt(Math.round(item.score))}점</div></div>`;
+    }).join('') + '</div>';
+    render(listHtml);
+  } catch (err) {
+    render(`<p class="center">랭킹을 불러오지 못했습니다.<br><small>${escapeHtml(err?.message || '네트워크 또는 Firebase 규칙 확인 필요')}</small></p>`);
+  }
+}
+
+function showResult() {
+  const r = result;
+  show('hud', false); show('quiz', false); show('toast', false); clearTransition(); $('app').classList.remove('ask');
+  const wrong = r.answers.filter(a => !a.hit).length, distVal = r.distance ?? Math.floor(r.d);
+  const title = r.gameOver ? '게임 오버!' : '탐사 완료!';
+  modal(title,
+    (r.gameOver ? `<p class="center" style="color:#ff9ba8;font-weight:800;margin-top:0">${escapeHtml(r.overReason)}</p>` : '')
+    + `<div class="center sm">${escapeHtml(r.name)} · ${r.mode}${r.mode === '과학 퀴즈' ? ' · 기기 연습' : ' · 테스트 점수'} · ${fmt(distVal)} m</div>`
+    + `<div class="headline">${fmt(r.total)}점</div>`
+    + `<div class="center">${test ? '연습 결과 · 저장 제외' : r.total > r.previous ? '새로운 기기 최고 기록!' : '최고 기록까지 ' + fmt(r.previous - r.total) + '점'}</div>`
+    + `<div class="pair">주행 점수<b>${fmt(r.road)}</b></div>`
+    + `<div class="sm">거리 ${fmt(distVal)} m · 결정 ${r.gems}개 · 무충돌 ${r.clean}/${TOTAL_QUIZZES}</div>`
+    + `<div class="pair">퀴즈 ${r.correct}/${r.gameOver ? r.answers.length : TOTAL_QUIZZES} 정답<b>${fmt(r.science)}</b></div>`
+    + `<div class="stages">${Array.from({ length: 6 }, (_, i) => `<span>${i + 1}단계 ${r.answers.slice(QUIZ_PER_WORLD * i, QUIZ_PER_WORLD * (i + 1)).filter(a => a.hit).length}/${QUIZ_PER_WORLD}</span>`).join('')}</div>`
+    + `<div id="saved" class="sm">${r.stored}</div>`
+    + (r.extraSummary ? `<p class="sm center">${r.extraSummary}</p>` : '')
+    + button('submitRecord', r.fbSent ? '✓ 기록 등록 완료' : '기록 남기기 · ' + escapeHtml(r.name), !r.fbSent)
+    + `<div id="fbMsg" class="sm center">${r.fbStatus ? escapeHtml(r.fbStatus) : ''}</div>`
+    + button('resRank', 'TOP 10 랭킹 보기')
+    + button('retrySend', '전송 다시 시도')
+    + (wrong ? button('review', '오답 다시 풀기 · ' + wrong + '문제') : '')
+    + button('again', '다시 도전', !!r.fbSent)
+    + (!r.gameOver ? button('extra', '차원 혼합 지대 계속 달리기') : '')
+    + button('exit', '처음으로')
+  );
+  const subBtn = document.getElementById('submitRecord');
+  if (r.fbSent) subBtn.disabled = true;
+  subBtn.onclick = () => submitToFirebase(r);
+  document.getElementById('resRank').onclick = () => showRanking(showResult);
+  const retryEl = document.getElementById('retrySend');
+  retryEl.hidden = !r.stored.includes('전송 대기');
+  retryEl.onclick = () => sendRun(r);
+  document.getElementById('again').onclick = () => start(false);
+  const extraEl = document.getElementById('extra');
+  if (extraEl) extraEl.onclick = () => start(true);
+  document.getElementById('exit').onclick = home;
+  if (wrong) document.getElementById('review').onclick = () => review(0);
+}
+
+function review(i) {
+  const list = result.answers.filter(a => !a.hit);
+  if (i >= list.length) { showResult(); return; }
+  const a = list[i], q = a.q;
+  modal(`오답 복습 ${i + 1} / ${list.length}`,
+    `<p>${escapeHtml(q.prompt)}</p><div id="media2"></div>`
+    + q.options.map((o, j) => button('rev' + j, ['① ', '② ', '③ '][j] + escapeHtml(o.text))).join('')
+    + `<p class="info" id="reviewAns">처음 선택 · ${a.selected < 0 ? '무응답' : escapeHtml(q.options[a.selected].text)}</p>`
+    + button('rnext', i === list.length - 1 ? '결과로' : '다음 문제', true),
+    showResult
+  );
+  const m2 = document.getElementById('media2');
+  if (q.media?.src) {
+    const img = new Image(); img.alt = q.media.alt;
+    img.onerror = () => { img.remove(); m2.textContent = q.media.alt; };
+    m2.append(img); img.src = q.media.src;
+  }
+  if (q.media?.table) {
+    const tab = document.createElement('table');
+    for (const row of q.media.table) {
+      const tr = tab.insertRow();
+      for (const item of row) tr.insertCell().textContent = item;
+    }
+    m2.append(tab);
+  }
+  q.options.forEach((_, j) => {
+    document.getElementById('rev' + j).onclick = () => {
+      document.getElementById('rev' + q.correct).classList.add('highlight');
+      document.getElementById('reviewAns').textContent = (j === q.correct ? '정답! ' : '다시 확인해 보세요. ') + q.explanation;
+    };
+  });
+  document.getElementById('rnext').onclick = () => review(i + 1);
+}
+
+// ============================================================================
+// 12. MENUS, SETTINGS & INPUT BINDINGS
+// ============================================================================
+function help() {
+  modal('게임 방법',
+    '<p>3개 레인 × 3개 층(지면·2층 구조물·3층 공중)을 누비며 결정을 모으고 6개 세계(총 6,000 m)에서 맵당 4개, 총 24개의 과학 게이트를 통과하세요. 매 판마다 장애물 배치가 무작위로 바뀝니다. 장애물에 연속 2회 충돌하거나 돌진하는 이동체(멧돼지·셔틀 등)에 정면 충돌하면 게임오버됩니다.</p>'
+    + '<div class="pair">레인 이동<b>← → / A D</b></div>'
+    + '<div class="pair">점프 · 2층 도약<b>↑ / W</b></div>'
+    + '<div class="pair">슬라이딩 · 공중 빠른 착지<b>↓ / S</b></div>'
+    + '<div class="pair">경사로 등반<b>정면 진입 → 2층 구조물</b></div>'
+    + '<div class="pair">제트팩 · 포고 스틱<b>3층 공중 비행 · 고공 도약</b></div>'
+    + '<div class="pair">펄스 사용<b>Space / 펄스 버튼</b></div>'
+    + '<p>세계마다 장애물이 달라지며 안개 너머에서 빠르게 등장합니다! 화산 분화구·통나무는 점프, 덩굴·고드름·스캔문은 슬라이딩으로 피하세요. 구조물 측면이나 레인 경계에 스치면 추격 드론이 접근하며, 6.5초간 안전하게 달리면 해제됩니다. 돌진하는 멧돼지·탐사차 등은 경보로 예고돼요.</p>'
+    + '<h3>퀴즈에서 답 고르기</h3><p>← ① 왼쪽　↑ ② 앞　→ ③ 오른쪽<br>숫자키나 보기 터치도 가능해요. 해설을 읽은 뒤 계속 달리기 버튼, 아무 키보드 키(Space 등), 또는 화면 터치로 바로 이어 달릴 수 있어요. 입력 즉시 확정되니 주의하세요.</p>'
+    + '<p>제한 시간 안에 맞히면 50~100% 득점! 연속 정답 +100점, 250m 무충돌 +100점. 본편 결정은 최대 600개까지 반영되어 총점 상한 38,300점을 유지합니다.</p>'
+    + button('ok', '확인', true),
+    hidePanel
+  );
+  document.getElementById('ok').onclick = hidePanel;
+}
+
+function bankMenu() {
+  const units = [...new Set(bank.map(q => q.unit))], dc = diffCounts();
+  modal('퀴즈 데이터',
+    `<p>${escapeHtml(bankStatus)}</p><div class="info">난이도별 문항 수　하 ${dc[0]} / 중 ${dc[1]} / 상 ${dc[2]}\n단계별 문항 수　${counts().join(' / ')}\n${available().length >= TOTAL_QUIZZES ? TOTAL_QUIZZES + '문제 모두 과학 퀴즈로 출제합니다. (스테이지별 난이도 상승 · 단원/보기 랜덤)' : '부족한 문항은 모의 문제로 채웁니다.'}</div>`
+    + (badRows.length ? `<p class="info">${escapeHtml(badRows.slice(0, 6).join('\n'))}</p>` : '')
+    + '<h3>출제 범위</h3><select id="units"><option value="">모든 단원 (랜덤)</option>'
+    + units.map(u => `<option ${unit === u ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('')
+    + '</select><p>기본으로 assets/quiz.json 중1 과학 퀴즈를 불러옵니다. 다른 JSON 파일로 바꾸려면 아래에서 선택하세요.</p>'
+    + button('load', '퀴즈 파일 선택', true) + button('sample', '현재 퀴즈 JSON 받기') + button('done', '닫기'),
+    hidePanel
+  );
+  document.getElementById('units').onchange = e => { unit = e.target.value; refresh(); bankMenu(); };
+  document.getElementById('done').onclick = hidePanel;
+  document.getElementById('load').onclick = () => $('bankFile').click();
+  document.getElementById('sample').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(exportBankJson(), null, 2)], { type: 'application/json' }));
+    a.download = 'quiz.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  };
+}
+
+$('bankFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { setBank(JSON.parse((await f.text()).replace(/^\uFEFF/, '')), f.name); }
+  catch (err) { bankStatus = '파일을 읽지 못했습니다. ' + err.message; }
+  e.target.value = ''; bankMenu();
+};
+
+function toggleSound() {
+  sounds = !sounds;
+  if (sounds && bgmVol <= 0 && sfxVol <= 0) { bgmVol = 0.7; sfxVol = 0.8; }
+  soundIcon(); saveAudio();
+  if (sounds) { unlock(); beep(); }
+  syncBgm();
+}
+
+function settings() {
+  modal('탐사 설정',
+    button('aud', sounds ? '전체 소리 켜짐' : '전체 소리 꺼짐')
+    + volHtml()
+    + button('gfx', low ? '그래픽 · 절전' : (IS_MOBILE ? '그래픽 · 모바일 최적화' : '그래픽 · 기본'))
+    + '<h3>퀴즈 제한 시간</h3><select id="seconds"><option value="1">기본 · 12 / 16 / 22초</option><option value="1.5">여유 · 18 / 24 / 33초</option></select>'
+    + '<p>문항과 제한 시간이 바뀌면 기기 최고 기록이 구분됩니다.</p>'
+    + button('conf', '확인', true),
+    hidePanel
+  );
+  bindVol(() => { document.getElementById('aud').textContent = sounds ? '전체 소리 켜짐' : '전체 소리 꺼짐'; });
+  const secEl = document.getElementById('seconds');
+  secEl.value = String(limits[0] / 12);
+  secEl.onchange = e => { limits = LIMITS.map(n => n * Number(e.target.value)); refresh(); };
+  document.getElementById('aud').onclick = () => { toggleSound(); settings(); };
+  document.getElementById('gfx').onclick = () => { low = !low; resize(); settings(); };
+  document.getElementById('conf').onclick = hidePanel;
+}
+
+$('help').onclick = help;
+$('bankBtn').onclick = bankMenu;
+$('settings').onclick = settings;
+$('sound').onclick = toggleSound;
+$('rankBtn').onclick = () => showRanking(hidePanel);
+$('bestBtn').onclick = () => {
+  const b = getBest();
+  modal('이 기기 최고 기록',
+    `<p>${source()} · ${escapeHtml(unit || '모든 단원')}</p>`
+    + (b.score
+      ? `<div class="headline">${fmt(b.score)}점</div><div class="pair">주행 점수<b>${fmt(b.score - b.science)}</b></div><div class="pair">퀴즈 점수<b>${fmt(b.science)}</b></div><div class="pair">무충돌 구간<b>${b.clean} / ${TOTAL_QUIZZES}</b></div>`
+      : '<p>아직 완주한 기록이 없어요.</p>')
+    + button('ok', '닫기', true),
+    hidePanel
+  );
+  document.getElementById('ok').onclick = hidePanel;
+};
+$('entry').onsubmit = e => { e.preventDefault(); start(); };
+$('nickname').oninput = () => txt('msg', '');
+$('pause').onclick = pause;
+$('cont').onclick = resumeRoad;
+
+$('steps').innerHTML = '<div><b></b></div>'.repeat(6);
+for (const div of $('steps').children) stepBars.push(div.firstChild);
+
+let swipe = null, feedTap = null, held = new Set(), last = performance.now(), acc = 0, uiElapsed = 0;
+const inputMap = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', ArrowUp: 'up', KeyW: 'up', KeyS: 'down', ArrowDown: 'down', Space: 'pulse' };
+const modKeys = new Set(['ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight', 'Tab', 'CapsLock']);
+
+function direct(v) {
+  if (mode === 'quiz') {
+    const i = ['left', 'up', 'right'].indexOf(v);
+    if (i >= 0) answer(i, performance.now());
+  } else {
+    move(v);
+  }
+}
+
+addEventListener('keydown', e => {
+  if (e.repeat || e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;
+  const k = e.code;
+  if (!$('shade').hidden) {
+    if (k === 'Escape') {
+      if (parked) unpause();
+      else document.getElementById('dismiss')?.click();
+    }
+    return;
+  }
+  if (mode === 'home' || mode === 'result') return;
+  if (held.has(k)) return;
+  held.add(k);
+  if (k === 'Escape' || k === 'KeyP') { pause(); e.preventDefault(); return; }
+  if (mode === 'feed') { if (activeQuiz?.buttonShown && !modKeys.has(k)) { e.preventDefault(); resumeRoad(); } return; }
+  if (inputMap[k]) { e.preventDefault(); direct(inputMap[k]); }
+  else if (mode === 'quiz' && /^(Digit|Numpad)[123]$/.test(k)) answer(Number(k.at(-1)) - 1, performance.now());
+});
+addEventListener('keyup', e => held.delete(e.code));
+
+$('app').addEventListener('pointerdown', e => {
+  if (!e.isPrimary || parked || mode !== 'feed' || !activeQuiz?.buttonShown || e.target.closest('button')) return;
+  feedTap = [e.clientX, e.clientY, e.pointerId];
+});
+$('app').addEventListener('pointerup', e => {
+  if (!feedTap || e.pointerId !== feedTap[2]) return;
+  const dist = Math.hypot(e.clientX - feedTap[0], e.clientY - feedTap[1]);
+  feedTap = null;
+  if (dist < 18 && mode === 'feed' && !parked && activeQuiz?.buttonShown) resumeRoad();
+});
+$('app').addEventListener('pointercancel', () => { feedTap = null; });
+
+document.querySelectorAll('[data-m]').forEach(b => { b.onclick = () => { b.blur(); move(b.dataset.m); }; });
+$('view').onpointerdown = e => {
+  if (!e.isPrimary || parked || (mode !== 'running' && mode !== 'quiz')) return;
+  swipe = [e.clientX, e.clientY, e.pointerId];
+  $('view').setPointerCapture(e.pointerId);
+};
+$('view').onpointermove = e => {
+  if (!swipe || e.pointerId !== swipe[2]) return;
+  const x = e.clientX - swipe[0], y = e.clientY - swipe[1];
+  if (Math.max(Math.abs(x), Math.abs(y)) >= 24) {
+    swipe = null;
+    direct(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up'));
+  }
+};
+$('view').onpointerup = $('view').onpointercancel = () => { swipe = null; };
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+addEventListener('blur', () => { held.clear(); if (mode === 'running' || mode === 'quiz') pause(); });
+
+// ============================================================================
+// 13. DEV CONTROLS, MAIN LOOP & BOOTSTRAP
+// ============================================================================
+if (dev) {
+  window.__odysseyDev = {
+    getState: () => ({
+      mode, ready, low, isMobile: IS_MOBILE, courseSeed,
+      worldID, bankCount: bank.length, bankStatus,
+      run: run ? { d: run.d, x: run.x, y: run.y, courseSeed: run.courseSeed, gems: run.gems, answers: run.answers.length } : null,
+      obsCount: course?.obs?.length || 0,
+      firstObs: (course?.obs || []).slice(0, 12).map(o => `${o.kind}@${Math.round(o.at)}:${o.l}`)
+    })
+  };
+  const tools = document.createElement('div');
+  tools.style.cssText = 'position:absolute;top:15%;left:4px;z-index:19;display:grid;gap:4px;font-size:11px;pointer-events:auto';
+  for (const [i, label] of ['정답', '오답', '무응답', '다음 세계', '게이트 직전', '제트팩', '포고', '비틀거림'].entries()) {
+    const b = document.createElement('button');
+    b.className = 'glass'; b.textContent = label;
+    b.onclick = () => {
+      if (!run || parked) return;
+      if (i < 3 && mode === 'quiz') answer([activeQuiz.q.correct, (activeQuiz.q.correct + 1) % 3, -1][i], performance.now());
+      if ((i === 3 || i === 4) && mode === 'running' && !run.extra) {
+        const nextW = Math.floor((run.d + 25) / WORLD_LEN) + 1;
+        const dest = i === 4 ? Math.min(run.gate - 1, TOTAL_DIST - 1) : (nextW >= 6 ? TOTAL_DIST - 1 : nextW * WORLD_LEN - 14);
+        run.d = Math.max(run.d, dest);
+        run.life = Math.max(run.life, run.d / 15);
+        run.gate = 175 + 250 * Math.floor((run.d + 75) / 250);
+        while (run.answers.length < Math.min(TOTAL_QUIZZES, (run.gate - 175) / 250)) {
+          run.answers.push({ hit: false, selected: -1, q: run.deck[run.answers.length], elapsed: null, points: 0, bonus: 0 });
+        }
+      }
+      if (i === 5 && mode === 'running') triggerJetpack(run);
+      if (i === 6 && mode === 'running') triggerPogo(run);
+      if (i === 7 && mode === 'running') stumble('측면 스침 테스트!');
+    };
+    tools.append(b);
+  }
+  $('hud').append(tools);
+}
+
+function tick(now) {
+  const delta = Math.max(0, (now - last) / 1000), dt = Math.min(0.1, delta);
+  last = now;
+  if (!parked && run && mode !== 'result') {
+    clock3 += dt;
+    if (mode === 'count') {
+      const was = Math.ceil(3 - stateTime); stateTime += dt;
+      const left = Math.ceil(3 - stateTime);
+      if (left > 0 && left !== was) { txt('counter', left); beep(440); }
+      if (left <= 0) { mode = 'running'; show('counter', false); beep(930); }
+    } else if (mode === 'running') {
+      acc += dt;
+      // Cap substeps to 4 so a brief mobile lag spike never snowballs into a spiral of death
+      let steps = 0;
+      while (acc >= 1 / 60 && mode === 'running' && steps < 4) { acc -= 1 / 60; step(1 / 60); steps++; }
+      if (steps === 4) acc = 0;
+    } else if (mode === 'quiz' && activeQuiz.t0 != null) {
+      const ms = performance.now() - activeQuiz.t0;
+      timer(ms);
+      if (ms > activeQuiz.limit) answer(-1, performance.now());
+    } else if (mode === 'feed') {
+      feedback(Math.min(0.25, delta));
+    }
+
+    if (toastTime > 0) {
+      toastTime -= dt;
+      if (toastTime <= 0) show('toast', false);
+    }
+
+    if (mode !== 'result') {
+      uiElapsed += dt;
+      if (uiElapsed >= 0.05) { hud(); uiElapsed = 0; }
+      if (delta > 0.038) slow += dt;
+      else slow = Math.max(0, slow - dt * 0.5);
+      if (slow > 2.2 && !low) { low = true; resize(); }
+      draw(dt);
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+async function boot() {
+  try {
+    const quizPromise = loadQuizBank();
+    initScene();
+    await Promise.all([loadHero(), quizPromise]);
+    ready = true;
+    $('go').disabled = false;
+    $('go').innerHTML = '탐사 시작 ' + icon('go');
+    requestAnimationFrame(tick);
+  } catch (e) {
+    console.error(e);
+    txt('msg', '3D 화면을 열지 못했습니다. WebGL을 켜고 다시 시도해 주세요.');
+    $('go').type = 'button'; $('go').disabled = false; txt('go', '다시 시도');
+    $('go').onclick = () => location.reload();
+  }
+}
+
+boot();
+</script>
+</body>
+</html>
